@@ -252,10 +252,75 @@ function downloadJson() {
 }
 
 let pastedCount = 0;
+
+function uniqueImageFiles(files) {
+  const seen = new Set();
+  return files.filter(file => {
+    if (!file || !file.type || !file.type.startsWith("image/")) return false;
+    const key = [file.name || "", file.size, file.type, file.lastModified || 0].join("|");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+async function imagesFromClipboard(clipboardData) {
+  if (!clipboardData) return [];
+  const found = [];
+
+  for (const file of Array.from(clipboardData.files || [])) {
+    if (file.type && file.type.startsWith("image/")) found.push(file);
+  }
+  for (const item of Array.from(clipboardData.items || [])) {
+    if (item.kind === "file" && item.type && item.type.startsWith("image/")) {
+      const file = item.getAsFile();
+      if (file) found.push(file);
+    }
+  }
+
+  // Some iPad browsers expose a copied image as an <img> in HTML instead of a File.
+  const html = clipboardData.getData("text/html");
+  if (html) {
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    for (const image of Array.from(parsed.images || [])) {
+      const src = image.getAttribute("src") || "";
+      if (!src.startsWith("data:image/")) continue;
+      try {
+        const response = await fetch(src);
+        const blob = await response.blob();
+        if (blob.type.startsWith("image/")) {
+          found.push(new File([blob], "pasted-" + (++pastedCount) + ".png", {type: blob.type}));
+        }
+      } catch {
+        // Keep checking other clipboard representations.
+      }
+    }
+  }
+  return uniqueImageFiles(found);
+}
+
+async function imagesInsertedIntoPasteZone() {
+  const found = [];
+  for (const image of Array.from(zone.querySelectorAll("img"))) {
+    const src = image.currentSrc || image.src || "";
+    if (!src.startsWith("data:image/") && !src.startsWith("blob:")) continue;
+    try {
+      const response = await fetch(src);
+      const blob = await response.blob();
+      if (blob.type.startsWith("image/")) {
+        found.push(new File([blob], "pasted-" + (++pastedCount) + ".png", {type: blob.type}));
+      }
+    } catch {
+      // Ignore images the browser does not expose as readable blobs.
+    }
+  }
+  return uniqueImageFiles(found);
+}
+
 function addImages(files) {
-  const images = Array.from(files || []).filter(file => file.type.startsWith("image/") || /\.png$/i.test(file.name || ""));
+  const images = uniqueImageFiles(Array.from(files || []));
   if (!images.length) {
-    setStatus("importStatus", "No image found. Copy an image or choose a PNG file.", "error");
+    setStatus("importStatus", "No image found. Choose an image from Photos or Files, or try pasting it again.", "error");
     return;
   }
   for (const file of images) {
@@ -267,25 +332,46 @@ function addImages(files) {
   setStatus("importStatus", "Added " + images.length + " image(s). Read with OCR or enter notation manually.", "success");
 }
 
+const zone = $("pasteZone");
+const pasteZonePrompt = zone.innerHTML;
+
 $("pngFiles").addEventListener("change", event => {
   addImages(event.target.files);
   event.target.value = "";
 });
-document.addEventListener("paste", event => {
-  const images = Array.from(event.clipboardData?.items || [])
-    .filter(item => item.kind === "file" && item.type.startsWith("image/"))
-    .map(item => item.getAsFile()).filter(Boolean);
-  if (!images.length) return;
-  event.preventDefault();
-  addImages(images);
+
+// Desktop keyboard paste and iPadOS long-press > Paste both target this editable box.
+zone.addEventListener("paste", async event => {
+  const images = await imagesFromClipboard(event.clipboardData);
+  if (images.length) {
+    event.preventDefault();
+    addImages(images);
+    zone.innerHTML = pasteZonePrompt;
+    return;
+  }
+
+  // Safari on iPad may insert the clipboard image into the editable area instead of
+  // exposing it through clipboardData. Inspect the inserted image after the paste.
+  window.setTimeout(async () => {
+    const inserted = await imagesInsertedIntoPasteZone();
+    zone.innerHTML = pasteZonePrompt;
+    if (inserted.length) {
+      addImages(inserted);
+    } else {
+      setStatus("importStatus", "No image was available to paste. On iPad, copy the picture in Photos, then tap and hold in the box and choose Paste — or use Choose from Photos / Files.");
+    }
+  }, 120);
 });
+
 $("pasteBtn").addEventListener("click", async () => {
   try {
-    if (!navigator.clipboard?.read) throw new Error("Clipboard access unavailable");
+    if (!navigator.clipboard || typeof navigator.clipboard.read !== "function") {
+      throw new Error("Image clipboard reading is not available in this browser.");
+    }
     const items = await navigator.clipboard.read();
     const images = [];
     for (const item of items) {
-      const type = item.types.find(t => t.startsWith("image/"));
+      const type = item.types.find(value => value.startsWith("image/"));
       if (type) {
         const blob = await item.getType(type);
         images.push(new File([blob], "pasted-" + (++pastedCount) + ".png", {type}));
@@ -294,17 +380,23 @@ $("pasteBtn").addEventListener("click", async () => {
     if (!images.length) throw new Error("No image in clipboard");
     addImages(images);
   } catch {
-    $("pasteZone").focus();
-    setStatus("importStatus", "Clipboard button unavailable or no image copied. Copy the image, then press Ctrl+V or Cmd+V here.");
+    zone.focus();
+    setStatus("importStatus", "On iPad: copy the image in Photos, then tap and hold inside the paste box and choose Paste. You can also tap Choose from Photos / Files.");
   }
 });
-const zone = $("pasteZone");
+
+zone.addEventListener("input", () => {
+  // Keep the drop/paste target as an instruction area, not a place for move text.
+  if (!zone.querySelector("img")) zone.innerHTML = pasteZonePrompt;
+});
+
 zone.addEventListener("dragover", event => { event.preventDefault(); zone.classList.add("dragging"); });
 zone.addEventListener("dragleave", () => zone.classList.remove("dragging"));
 zone.addEventListener("drop", event => {
   event.preventDefault();
   zone.classList.remove("dragging");
   addImages(event.dataTransfer.files);
+  zone.innerHTML = pasteZonePrompt;
 });
 
 $("defaultColor").addEventListener("change", () => {
