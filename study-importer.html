@@ -27,7 +27,7 @@
       <section class="intro study-intro">
         <div class="eyebrow">MOVE LIBRARY / IMPORT</div>
         <h1>Turn move sheets into study lines.</h1>
-        <p>Paste or choose image sheets containing Racing Kings notation. Beat Croc reads the notation, separates bracketed sidelines from the mainline, checks the moves against Racing Kings rules, and exports one JSON study pack.</p>
+        <p>Type your Racing Kings moves directly, or optionally add an image for OCR. Beat Croc separates bracketed sidelines from the mainline, checks the moves against Racing Kings rules, and exports one JSON study pack.</p>
       </section>
 
       <section class="panel study-panel">
@@ -39,15 +39,15 @@
         <textarea id="manualNotation" class="manual-entry-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Example: 1. e4 e5 2. Nf3 (2. Nc3) Nc6 3. Bc4"></textarea>
         <div class="manual-entry-actions">
           <button type="button" id="addTypedMovesBtn" class="primary-button">Add typed moves</button>
-          <span class="manual-entry-hint">You can edit the moves again before exporting.</span>
+          <label class="inline-field">Your color
+            <select id="defaultColor"><option value="white">White</option><option value="black">Black</option></select>
+          </label>
+          <span class="manual-entry-hint">Edit the moves again before exporting.</span>
         </div>
         <div class="source-image-divider"><span>Or add a move-sheet image</span></div>
         <div class="upload-toolbar">
           <label class="file-picker">Choose from Photos / Files
             <input id="pngFiles" type="file" accept="image/*,.png" multiple>
-          </label>
-          <label class="inline-field">Default color
-            <select id="defaultColor"><option value="white">White</option><option value="black">Black</option></select>
           </label>
           <button id="readAllBtn" class="secondary-button" disabled>Read all images</button>
         </div>
@@ -63,7 +63,7 @@
           <label>Study pack filename
             <input id="packName" type="text" value="racing-kings-study-pack" autocomplete="off">
           </label>
-          <label>Included move sheets
+          <label>Included study lines
             <input id="lineCount" type="text" value="0 study lines added" readonly>
           </label>
         </div>
