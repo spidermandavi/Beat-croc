@@ -10,6 +10,7 @@ A browser-based opponent study tool for Racing Kings. It loads rated games from 
 - Run Fairy-Stockfish WebAssembly analysis on the current position or your moves across multiple games.
 - Group recurring mistakes by position and played move; rank by frequency, then average evaluation loss.
 - Choose search depth, game count, phase, and minimum evaluation loss.
+- Optional official Racing Kings NNUE upload for stronger variant-specific evaluation.
 
 ## Run locally
 
@@ -29,7 +30,9 @@ Open the local HTTPS or localhost URL in a modern browser.
 2. Open the published HTTPS site.
 3. On its first visit, the cross-origin isolation service worker registers and reloads the page. Allow the reload.
 4. Click **Load rated games**. The first-time engine load downloads the Fairy-Stockfish JavaScript loader and WebAssembly binary from jsDelivr.
-5. The first engine analysis can then run directly in the browser.
+5. The engine starts with classical evaluation. For high-quality Racing Kings analysis, use the **Download Racing Kings NNUE** link in the engine panel, then upload the downloaded `racingkings-636b95f085e3.nnue` file (47,721,376 bytes). The site validates the network, installs it into Fairy-Stockfish, and only then labels NNUE as active. The official network is reported as +374 Elo over the classical evaluator by Fairy-Stockfish's network list.
+
+The first engine analysis can then run directly in the browser.
 
 The service worker is required because the threaded WebAssembly build needs cross-origin isolation / `SharedArrayBuffer`, while GitHub Pages does not let a repository set custom response headers. Some private-browsing modes or restrictive browser settings may prevent service-worker registration; the engine panel reports this clearly.
 
