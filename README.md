@@ -30,7 +30,7 @@ Open the local HTTPS or localhost URL in a modern browser.
 2. Open the published HTTPS site.
 3. On its first visit, the cross-origin isolation service worker registers and reloads the page. Allow the reload.
 4. Click **Load rated games**. The first-time engine load downloads the Fairy-Stockfish JavaScript loader and WebAssembly binary from jsDelivr.
-5. The engine starts with classical evaluation. For high-quality Racing Kings analysis, use the **Download Racing Kings NNUE** link in the engine panel, then upload the downloaded `racingkings-636b95f085e3.nnue` file (47,721,376 bytes). The site validates the network, installs it into Fairy-Stockfish, and only then labels NNUE as active. The official network is reported as +374 Elo over the classical evaluator by Fairy-Stockfish's network list.
+5. The engine starts with classical evaluation. For high-quality Racing Kings analysis, use the **Download Racing Kings NNUE** link in the engine panel, then upload the downloaded `racingkings-636b95f085e3.nnue` file (47,721,376 bytes). The site validates the network, installs it into Fairy-Stockfish, and only then labels NNUE as active. The 45.5 MiB file is kept in engine memory only for that browser session, so upload it again after refreshing the page. The official network is reported as +374 Elo over the classical evaluator by Fairy-Stockfish's network list.
 
 The first engine analysis can then run directly in the browser.
 
