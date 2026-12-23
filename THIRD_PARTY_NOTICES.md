@@ -32,7 +32,7 @@ The service worker adds cross-origin isolation response headers on GitHub Pages 
 
 ## Runtime dependencies
 
-The website downloads the engine JavaScript loader and WebAssembly binary from jsDelivr and imports chessops modules from esm.sh. Those services must be reachable for engine loading and PGN parsing.
+The website serves the engine JavaScript loader and pthread worker from this repository, downloads the pinned WebAssembly binary from jsDelivr, and imports chessops modules from esm.sh. The CDN services must be reachable for engine loading and PGN parsing.
 
 ## Racing Kings NNUE network
 
