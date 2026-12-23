@@ -9,7 +9,11 @@
 .upload-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .file-picker{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:9px 13px;border:1px dashed #5c7887;border-radius:9px;background:#172832;color:#dce8eb;font-size:13px;font-weight:600;cursor:pointer}
 .file-picker:hover{border-color:var(--accent);background:#1c342f}
-.file-picker input{display:none}
+.file-picker{position:relative}
+.file-picker input{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.file-picker:focus-within{outline:2px solid var(--accent)}
+.paste-zone{margin-top:14px;padding:18px;border:1px dashed #5c7887;border-radius:9px;color:var(--muted);font-size:13px}
+.paste-zone:focus,.paste-zone.dragging{outline:2px solid var(--accent);background:#1c342f}
 .study-cards{display:grid;grid-template-columns:1fr;gap:13px;margin-top:18px}
 .png-card{padding:16px;border:1px solid var(--border);border-radius:11px;background:#121e27}
 .png-card-head{display:flex;align-items:center;gap:13px;margin-bottom:14px}
