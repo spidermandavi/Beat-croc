@@ -542,7 +542,7 @@ function loadScript(url) {
     script.src = url;
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Could not download the Fairy-Stockfish JavaScript loader from jsDelivr."));
+    script.onerror = () => reject(new Error("Could not load the local Fairy-Stockfish JavaScript file. Make sure stockfish.js is published beside index.html."));
     document.head.append(script);
   }).catch((error) => {
     engineScriptPromise = null;
@@ -812,7 +812,7 @@ async function analyzeMyMoves() {
     for (const task of tasks) {
       const before = results.get(String(task.beforeFen).trim());
       const after = results.get(String(task.afterFen).trim());
-      if (!before || !after || !Number.isFinite(before.whiteScore) || !Number.isFinite(after.whiteScore)) continue;
+      if (!before || !after || before.scoreType === "mate" || after.scoreType === "mate" || !Number.isFinite(before.whiteScore) || !Number.isFinite(after.whiteScore)) continue;
       const userSign = task.game.white ? 1 : -1;
       const loss = Math.max(0, before.whiteScore * userSign - after.whiteScore * userSign);
       task.state.engineAnalysis = {
