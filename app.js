@@ -617,7 +617,7 @@ async function ensureEngine() {
     await commandAndWait("isready", (line) => line === "readyok", 60000);
     engineReady = true;
     setEngineBadge("Fairy-Stockfish · classical", "success");
-    $("currentAnalyzeBtn").disabled = false;
+    $("currentAnalyzeBtn").disabled = analysisBusy;
     $("nnueUploadBtn").disabled = analysisBusy;
     setText("engineLoadStatus", "Ready · Racing Kings variant · classical evaluation active until the official NNUE file is loaded · 1 thread.");
     setText("nnueStatus", "Engine ready. To enable the stronger Racing Kings NNUE evaluation, download the official network and load the .nnue file below.");
@@ -744,6 +744,7 @@ async function analyzeCurrentPosition() {
   if (!games.length || analysisBusy) return;
   analysisBusy = true;
   $("currentAnalyzeBtn").disabled = true;
+  $("nnueUploadBtn").disabled = true;
   $("analyzeBtn").disabled = true;
   try {
     await ensureEngine();
@@ -802,6 +803,7 @@ async function analyzeMyMoves() {
   $("analyzeBtn").disabled = true;
   $("cancelAnalysisBtn").hidden = false;
   $("currentAnalyzeBtn").disabled = true;
+  $("nnueUploadBtn").disabled = true;
   $("analysisProgress").max = entries.length;
   $("analysisProgress").value = 0;
   setText("analysisStatus", "Preparing Fairy-Stockfish… " + tasks.length + " of your moves · " + entries.length + " unique positions · depth " + depth + ".");
