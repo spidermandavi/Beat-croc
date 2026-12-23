@@ -752,7 +752,7 @@ async function analyzeMyMoves() {
     let done = 0;
     for (const [key, fen] of entries) {
       if (cancelRequested) break;
-      const wasCached = engineCache.has(fenKey(fen) + "|depth=" + depth);
+      const wasCached = engineCache.has(String(fen).trim() + "|depth=" + depth);
       const result = await cachedSearch(fen, depth, (info) => {
         setText("analysisStatus", "Analyzing position " + (done + 1) + " / " + entries.length + " · depth " + info.depth + " · " + (info.nodes ? info.nodes.toLocaleString() + " nodes" : "searching"));
       });
@@ -792,7 +792,7 @@ async function analyzeMyMoves() {
     cancelRequested = false;
     $("analyzeBtn").disabled = false;
     $("cancelAnalysisBtn").hidden = true;
-    $("currentAnalyzeBtn").disabled = false;
+    $("currentAnalyzeBtn").disabled = !engineReady;
     setEngineBadge(engineReady ? "Fairy-Stockfish ready" : "Engine unavailable", engineReady ? "success" : "error");
   }
 }
