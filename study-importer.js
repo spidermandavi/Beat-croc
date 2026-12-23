@@ -26,16 +26,18 @@ function invalidateExport() {
 }
 
 function updateCounts() {
-  $("lineCount").value = entries.length + (entries.length === 1 ? " image added" : " images added");
-  $("readAllBtn").disabled = entries.length === 0;
+  $("lineCount").value = entries.length + (entries.length === 1 ? " study line added" : " study lines added");
+  $("readAllBtn").disabled = !entries.some(entry => !entry.manual);
   $("buildBtn").disabled = entries.length === 0 || !rulesReady;
 }
 
-function createCard(file) {
+function createCard(file, options = {}) {
+  const manual = options.manual === true;
   const entry = {
     id: makeId(),
     file,
-    url: URL.createObjectURL(file),
+    manual,
+    url: manual ? "" : URL.createObjectURL(file),
     element: document.createElement("article"),
     nameInput: null,
     colorSelect: null,
@@ -47,23 +49,29 @@ function createCard(file) {
 
   const head = document.createElement("div");
   head.className = "png-card-head";
-  const preview = document.createElement("img");
-  preview.className = "png-preview";
-  preview.src = entry.url;
-  preview.alt = "Preview of " + file.name;
+  const preview = document.createElement(manual ? "div" : "img");
+  preview.className = manual ? "png-preview manual-preview" : "png-preview";
+  if (manual) {
+    preview.textContent = "TXT";
+  } else {
+    preview.src = entry.url;
+    preview.alt = "Preview of " + file.name;
+  }
+
   const heading = document.createElement("div");
   heading.className = "png-heading";
   const fileName = document.createElement("strong");
-  fileName.textContent = file.name || "Pasted image";
+  fileName.textContent = manual ? "Typed moves" : (file.name || "Imported image");
   const fileMeta = document.createElement("span");
-  fileMeta.textContent = Math.max(1, Math.round(file.size / 1024)) + " KB · image source";
+  fileMeta.textContent = manual ? "Entered directly as text" : Math.max(1, Math.round(file.size / 1024)) + " KB · image source";
   heading.append(fileName, fileMeta);
+
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "secondary-button";
   remove.textContent = "Remove";
   remove.addEventListener("click", () => {
-    URL.revokeObjectURL(entry.url);
+    if (entry.url) URL.revokeObjectURL(entry.url);
     const index = entries.indexOf(entry);
     if (index >= 0) entries.splice(index, 1);
     entry.element.remove();
@@ -78,9 +86,12 @@ function createCard(file) {
   nameLabel.textContent = "Line name";
   entry.nameInput = document.createElement("input");
   entry.nameInput.type = "text";
-  entry.nameInput.value = file.name.replace(/\.(png|jpe?g|webp|gif|heic|heif)$/i, "");
+  entry.nameInput.value = options.name || (manual
+    ? "Typed line " + (entries.filter(item => item.manual).length + 1)
+    : file.name.replace(/\.(png|jpe?g|webp|gif|heic|heif)$/i, ""));
   entry.nameInput.autocomplete = "off";
   nameLabel.append(entry.nameInput);
+
   const colorLabel = document.createElement("label");
   colorLabel.textContent = "The color you play";
   entry.colorSelect = document.createElement("select");
@@ -90,25 +101,30 @@ function createCard(file) {
   fields.append(nameLabel, colorLabel);
 
   const notationLabel = document.createElement("label");
-  notationLabel.textContent = "Recognized move notation · edit this before exporting";
+  notationLabel.textContent = "Move notation · edit before exporting";
   entry.textarea = document.createElement("textarea");
   entry.textarea.className = "study-textarea";
   entry.textarea.spellcheck = false;
   entry.textarea.placeholder = "Example: 1. e4 e5 2. Nf3 (2. Nc3) Nc6 3. Bc4 ...";
-  entry.textarea.value = "";
+  entry.textarea.value = options.notation || "";
   notationLabel.append(entry.textarea);
 
   const actions = document.createElement("div");
   actions.className = "study-card-actions";
-  entry.ocrButton = document.createElement("button");
-  entry.ocrButton.type = "button";
-  entry.ocrButton.className = "secondary-button";
-  entry.ocrButton.textContent = "Read image with OCR";
-  entry.ocrButton.addEventListener("click", () => readOne(entry));
   entry.status = document.createElement("span");
   entry.status.className = "study-card-status";
-  entry.status.textContent = "Not read yet. You can also paste or type the notation.";
-  actions.append(entry.ocrButton, entry.status);
+  entry.status.textContent = manual
+    ? "Typed directly. Ready to validate."
+    : "Not read yet. You can run OCR or type the notation.";
+  if (!manual) {
+    entry.ocrButton = document.createElement("button");
+    entry.ocrButton.type = "button";
+    entry.ocrButton.className = "secondary-button";
+    entry.ocrButton.textContent = "Read image with OCR";
+    entry.ocrButton.addEventListener("click", () => readOne(entry));
+    actions.append(entry.ocrButton);
+  }
+  actions.append(entry.status);
 
   for (const control of [entry.nameInput, entry.colorSelect, entry.textarea]) {
     control.addEventListener("input", invalidateExport);
@@ -119,7 +135,6 @@ function createCard(file) {
   $("imageCards").append(entry.element);
   entries.push(entry);
 }
-
 async function getOcrWorker() {
   if (!ocrWorkerPromise) {
     ocrWorkerPromise = (async () => {
@@ -159,7 +174,7 @@ async function readAll() {
   $("readAllBtn").disabled = true;
   let completed = 0;
   for (const entry of entries) {
-    if (entry.textarea.value.trim()) continue;
+    if (entry.manual || entry.textarea.value.trim()) continue;
     await readOne(entry);
     completed++;
   }
@@ -186,8 +201,8 @@ function validateEntry(entry) {
 
   return {
     id: entry.id,
-    name: entry.nameInput.value.trim() || entry.file.name.replace(/\.(png|jpe?g|webp|gif|heic|heif)$/i, ""),
-    sourceImage: entry.file.name,
+    name: entry.nameInput.value.trim() || entry.file.name.replace(/\.(png|jpe?g|webp|gif|heic|heif|txt)$/i, ""),
+    sourceImage: entry.manual ? "Manual text entry" : entry.file.name,
     color: entry.colorSelect.value,
     mainline: extracted.mainline,
     sidelines: extracted.sidelines.map((moves) => ({ moves, weight: 0.4 }))
@@ -251,8 +266,6 @@ function downloadJson() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-let pastedCount = 0;
-
 function uniqueImageFiles(files) {
   const seen = new Set();
   return files.filter(file => {
@@ -266,139 +279,37 @@ function uniqueImageFiles(files) {
   });
 }
 
-async function imagesFromClipboard(clipboardData) {
-  if (!clipboardData) return [];
-  const found = [];
-
-  for (const file of Array.from(clipboardData.files || [])) {
-    if (file.type && file.type.startsWith("image/")) found.push(file);
-  }
-  for (const item of Array.from(clipboardData.items || [])) {
-    if (item.kind === "file" && item.type && item.type.startsWith("image/")) {
-      const file = item.getAsFile();
-      if (file) found.push(file);
-    }
-  }
-
-  // Some iPad browsers expose a copied image as an <img> in HTML instead of a File.
-  const html = clipboardData.getData("text/html");
-  if (html) {
-    const parsed = new DOMParser().parseFromString(html, "text/html");
-    for (const image of Array.from(parsed.images || [])) {
-      const src = image.getAttribute("src") || "";
-      if (!src.startsWith("data:image/")) continue;
-      try {
-        const response = await fetch(src);
-        const blob = await response.blob();
-        if (blob.type.startsWith("image/")) {
-          found.push(new File([blob], "pasted-" + (++pastedCount) + ".png", {type: blob.type}));
-        }
-      } catch {
-        // Keep checking other clipboard representations.
-      }
-    }
-  }
-  return uniqueImageFiles(found);
-}
-
-async function imagesInsertedIntoPasteZone() {
-  const found = [];
-  for (const image of Array.from(zone.querySelectorAll("img"))) {
-    const src = image.currentSrc || image.src || "";
-    if (!src.startsWith("data:image/") && !src.startsWith("blob:")) continue;
-    try {
-      const response = await fetch(src);
-      const blob = await response.blob();
-      if (blob.type.startsWith("image/")) {
-        found.push(new File([blob], "pasted-" + (++pastedCount) + ".png", {type: blob.type}));
-      }
-    } catch {
-      // Ignore images the browser does not expose as readable blobs.
-    }
-  }
-  return uniqueImageFiles(found);
-}
-
 function addImages(files) {
   const images = uniqueImageFiles(Array.from(files || []));
   if (!images.length) {
-    setStatus("importStatus", "No image found. Choose an image from Photos or Files, or try pasting it again.", "error");
+    setStatus("importStatus", "No image found. Choose an image from Photos or Files.", "error");
     return;
   }
-  for (const file of images) {
-    const named = file.name ? file : new File([file], "pasted-" + (++pastedCount) + ".png", {type: file.type || "image/png"});
-    createCard(named);
-  }
+  for (const file of images) createCard(file);
   updateCounts();
   invalidateExport();
-  setStatus("importStatus", "Added " + images.length + " image(s). Read with OCR or enter notation manually.", "success");
+  setStatus("importStatus", "Added " + images.length + " image(s). Read with OCR or edit the notation manually.", "success");
 }
-
-const zone = $("pasteZone");
-const pasteZonePrompt = zone.innerHTML;
 
 $("pngFiles").addEventListener("change", event => {
   addImages(event.target.files);
   event.target.value = "";
 });
 
-// Desktop keyboard paste and iPadOS long-press > Paste both target this editable box.
-zone.addEventListener("paste", async event => {
-  const images = await imagesFromClipboard(event.clipboardData);
-  if (images.length) {
-    event.preventDefault();
-    addImages(images);
-    zone.innerHTML = pasteZonePrompt;
+$("addTypedMovesBtn").addEventListener("click", () => {
+  const notation = $("manualNotation").value.trim();
+  if (!notation) {
+    setStatus("importStatus", "Type your moves in the text box first.", "error");
+    $("manualNotation").focus();
     return;
   }
 
-  // Safari on iPad may insert the clipboard image into the editable area instead of
-  // exposing it through clipboardData. Inspect the inserted image after the paste.
-  window.setTimeout(async () => {
-    const inserted = await imagesInsertedIntoPasteZone();
-    zone.innerHTML = pasteZonePrompt;
-    if (inserted.length) {
-      addImages(inserted);
-    } else {
-      setStatus("importStatus", "No image was available to paste. On iPad, copy the picture in Photos, then tap and hold in the box and choose Paste — or use Choose from Photos / Files.");
-    }
-  }, 120);
-});
-
-$("pasteBtn").addEventListener("click", async () => {
-  try {
-    if (!navigator.clipboard || typeof navigator.clipboard.read !== "function") {
-      throw new Error("Image clipboard reading is not available in this browser.");
-    }
-    const items = await navigator.clipboard.read();
-    const images = [];
-    for (const item of items) {
-      const type = item.types.find(value => value.startsWith("image/"));
-      if (type) {
-        const blob = await item.getType(type);
-        images.push(new File([blob], "pasted-" + (++pastedCount) + ".png", {type}));
-      }
-    }
-    if (!images.length) throw new Error("No image in clipboard");
-    addImages(images);
-  } catch {
-    zone.focus();
-    setStatus("importStatus", "On iPad: copy the image in Photos, then tap and hold inside the paste box and choose Paste. You can also tap Choose from Photos / Files.");
-  }
-});
-
-zone.addEventListener("input", () => {
-  // Keep the drop/paste target as an instruction area, not a place for move text.
-  if (!zone.querySelector("img")) zone.innerHTML = pasteZonePrompt;
-});
-
-zone.addEventListener("dragover", event => { event.preventDefault(); zone.classList.add("dragging"); });
-zone.addEventListener("dragleave", () => zone.classList.remove("dragging"));
-zone.addEventListener("drop", event => {
-  event.preventDefault();
-  zone.classList.remove("dragging");
-  addImages(event.dataTransfer.files);
-  zone.innerHTML = pasteZonePrompt;
+  const manualFile = new File([notation], "typed-moves.txt", {type: "text/plain"});
+  createCard(manualFile, {manual: true, notation});
+  $("manualNotation").value = "";
+  updateCounts();
+  invalidateExport();
+  setStatus("importStatus", "Added your typed moves. Choose the color, then validate and build the JSON.", "success");
 });
 
 $("defaultColor").addEventListener("change", () => {
@@ -416,7 +327,7 @@ $("packName").addEventListener("input", invalidateExport);
 loadStudyRules().then(() => {
   rulesReady = true;
   updateCounts();
-  setStatus("importStatus", "Racing Kings rules loaded. Choose PNG files to start.");
+  setStatus("importStatus", "Racing Kings rules loaded. Type moves above or choose an image.");
 }).catch((error) => {
   setStatus("importStatus", "Could not load the Racing Kings rules library: " + (error.message || String(error)), "error");
   $("buildBtn").disabled = true;
