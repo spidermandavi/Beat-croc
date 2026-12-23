@@ -1,88 +1,142 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Beat Croc</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#111820;color:#e8edf2;font:16px system-ui}main{max-width:1100px;margin:auto;padding:24px}h1{font-size:38px;margin:0}p,small{color:#b4c1ce}section{background:#1d2732;border:1px solid #334151;border-radius:12px;padding:18px;margin:16px 0}button,input,select{font:inherit;border:1px solid #506172;border-radius:7px;background:#273545;color:#fff;padding:9px}button{cursor:pointer}button:hover{background:#394e61}label{display:inline-block;margin:5px}input{max-width:180px}#board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;max-width:520px;overflow:hidden;border-radius:5px}.sq{display:grid;place-items:center;position:relative;font-size:clamp(22px,5vw,47px);line-height:1}.light{background:#dce4d4}.dark{background:#799482}.last{box-shadow:inset 0 0 0 4px #e5ba54}.piece{font-family:"DejaVu Sans","Segoe UI Symbol",serif;color:#15191e;text-shadow:0 1px 1px #fff8}.white{color:#fff;text-shadow:0 1px 2px #111,1px 0 #333,-1px 0 #333}.coord{position:absolute;font:10px system-ui;color:#23372c;bottom:2px;left:3px}.layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(240px,1fr);gap:20px}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:100px;background:#263444;border-radius:8px;padding:12px}.stat b{display:block;font-size:26px}.entry{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #334151;padding:10px 0}.entry button{font-size:14px}#moves{display:flex;gap:5px;flex-wrap:wrap;max-height:220px;overflow:auto}#moves button{padding:5px 8px}#moves .active{background:#49755c}h2{font-size:21px;margin:0 0 12px}.muted{font-size:13px;color:#aab8c5}#status{white-space:pre-wrap} @media(max-width:700px){.layout{grid-template-columns:1fr}main{padding:12px}}
-</style>
-<main><h1>Beat Croc</h1><p>Racing Kings · Opponent study lab</p>
-<section><label>Your Lichess username<br><input id="user" value="Mysterious_Past"></label><label>Opponent<br><input id="opp" value="cr0c0d1l3"></label><button id="load">Load games</button><p id="status">Ready to load rated games from Lichess.</p></section>
-<div id="dashboard" hidden><section><h2>Matchup overview</h2><div class="stats" id="stats"></div></section>
-<section><h2>Study priorities</h2><label>Phase <select id="phase"><option value="all">All moves</option><option value="opening">Moves 1–10</option><option value="later">Move 11 onwards</option></select></label><label>Minimum evaluation loss <select id="threshold"><option value="0.5">0.5 pawns</option><option value="1" selected>1 pawn</option><option value="2">2 pawns</option></select></label><p class="muted">Ranked by repeated positions with the same mistaken move. Evaluations are from your perspective; mate scores are excluded from pawn-loss rankings.</p><div id="priorities"></div></section>
-<section><h2>Game explorer</h2><label>Game <select id="games"></select></label><div class="layout"><div><div id="board"></div><p><button id="first">|◀</button> <button id="prev">◀</button> <button id="next">▶</button> <button id="last">▶|</button></p><p id="position"></p></div><div><h2>Moves</h2><div id="moves"></div><p id="detail"></p><button id="analyze">Recommend a move</button> <button id="beforeMove">Before selected move</button><p id="engineResult" aria-live="polite">Local Racing Kings search · depth 3</p><a id="link" target="_blank" rel="noopener" style="color:#9bc9ff">Open game on Lichess ↗</a></div></div></section></div></main>
-<script type="module">
-import {parsePgn,startingPosition} from 'https://esm.sh/chessops@0.15.1/pgn';
-import {parseSan} from 'https://esm.sh/chessops@0.15.1/san';
-import {makeFen} from 'https://esm.sh/chessops@0.15.1/fen';
-import {makeSquareName} from 'https://esm.sh/chessops@0.15.1/util';
-const $=id=>document.getElementById(id);
-let games=[],selected=0,ply=0,groups=[],me='',op='',engine=null;
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <meta name="description" content="Analyze your Racing Kings games against an opponent with Fairy-Stockfish.">
+  <title>Beat Croc — Racing Kings Study Lab</title>
+  <link rel="stylesheet" href="./style.css">
+  <script>
+    window.coi = {
+      quiet: false,
+      coepCredentialless: () => true,
+      coepDegrade: () => true
+    };
+  </script>
+  <script src="./coi-serviceworker.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Beat Croc home">
+        <span class="brand-mark">BC</span>
+        <span><strong>BEAT CROC</strong><small>RACING KINGS STUDY LAB</small></span>
+      </a>
+      <span id="engineBadge" class="status-pill">Engine not loaded</span>
+    </header>
 
-const lower=s=>(s||'').toLowerCase();
-function evalOf(comments){const s=(comments||[]).join(' ');const m=s.match(/\[%eval\s+(#?-?\d+(?:\.\d+)?)/);return m&&!m[1].includes('#')?Number(m[1]):null}
-function parseGame(g){
- const start=startingPosition(g.headers);if(start.isErr)return null;
- const pos=start.value;const white=lower(g.headers.get('White'))===lower(me);
- const states=[{fen:makeFen(pos.toSetup()),san:'Start',eval:null}];let node=g.moves;let i=0;
- while(node.children.length){const n=node.children[0];const san=n.data.san;const move=parseSan(pos,san);if(!move)break;
- const before=makeFen(pos.toSetup());const from=move.from,to=move.to;pos.play(move);i++;
- states.push({fen:makeFen(pos.toSetup()),san,eval:evalOf(n.data.comments),before,from,to,own:(i%2===1)===white,moveNo:Math.ceil(i/2)});node=n;
- }
- return {headers:g.headers,states,white};
-}
-function load(){
- me=$('user').value.trim();op=$('opp').value.trim();if(!me||!op)return;
- $('status').textContent='Loading games…';$('load').disabled=true;$('dashboard').hidden=true;
- (async()=>{try{
- const url='https://lichess.org/api/games/user/'+encodeURIComponent(me)+'?'+new URLSearchParams({vs:op,rated:'true',tags:'true',clocks:'true',evals:'true',opening:'false',literate:'false',perfType:'racingKings'});
- const res=await fetch(url,{headers:{Accept:'application/x-chess-pgn'}});if(!res.ok)throw Error('Lichess returned '+res.status);
- const raw=await res.text();const parsed=parsePgn(raw);games=parsed.map(parseGame).filter(Boolean);
- if(!games.length)throw Error('No readable games returned.');
- $('status').textContent=games.length+' games loaded. Only games with usable evaluations contribute to rankings.';
- let w=0,l=0,d=0,ev=0;for(const g of games){const r=g.headers.get('Result');if(r==='1/2-1/2')d++;else if(r==='1-0'||r==='0-1'){if((r==='1-0')===g.white)w++;else l++}ev+=g.states.filter(s=>s.eval!==null).length}
- $('stats').replaceChildren();for(const [label,num] of [['Games',games.length],['Wins',w],['Losses',l],['Draws',d],['Evaluated positions',ev]]){const el=document.createElement('div');el.className='stat';const b=document.createElement('b');b.textContent=num;el.append(b,document.createTextNode(label));$('stats').append(el)}
- $('games').replaceChildren();games.forEach((g,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(g.headers.get('Date')||'Game '+(i+1))+' · '+(g.white?'White':'Black')+' · '+g.headers.get('Result');$('games').append(o)});
- selected=0;ply=0;$('dashboard').hidden=false;rank();show();
- }catch(e){$('status').textContent='Could not load games: '+e.message+'. Check the usernames and try again. Browser cross-origin restrictions may also affect loading.'}finally{$('load').disabled=false}})();
-}
-function rank(){
- const phase=$('phase').value,threshold=Number($('threshold').value),map=new Map();
- games.forEach((g,gi)=>{for(let i=1;i<g.states.length;i++){const s=g.states[i],prev=g.states[i-1];if(!s.own||s.eval===null||prev.eval===null)continue;if(phase==='opening'&&s.moveNo>10||phase==='later'&&s.moveNo<=10)continue;
- const loss=(prev.eval-s.eval)*(g.white?1:-1);if(loss+1e-8<threshold)continue;
- const key=s.before.split(' ').slice(0,2).join(' ')+'|'+s.san;
- if(!map.has(key))map.set(key,{san:s.san,move:s.moveNo,items:[],loss:0});const a=map.get(key);a.items.push({gi,i,loss});a.loss+=loss;
- }});
- groups=[...map.values()].sort((a,b)=>b.items.length-a.items.length||b.loss/b.items.length-a.loss/a.items.length);
- const root=$('priorities');root.replaceChildren();if(!groups.length){root.textContent='No qualifying mistakes found. Try a lower threshold. Evaluations may be missing.';return}
- groups.slice(0,50).forEach((a,j)=>{const row=document.createElement('div');row.className='entry';const label=document.createElement('span');label.textContent=(j+1)+'. '+a.move+'. '+a.san+' · '+a.items.length+' occurrence(s) · avg loss '+(a.loss/a.items.length).toFixed(2);const btn=document.createElement('button');btn.textContent='Study';btn.onclick=()=>{selected=a.items[0].gi;ply=a.items[0].i;$('games').value=selected;show();$('board').scrollIntoView({behavior:'smooth'})};row.append(label,btn);root.append(row);
- const sel=document.createElement('select');if(a.items.length>1){a.items.forEach((v,k)=>{const o=document.createElement('option');o.value=k;o.textContent='Example '+(k+1)+' · '+(games[v.gi].headers.get('Date')||'Game');sel.append(o)});sel.onchange=()=>{const v=a.items[Number(sel.value)];selected=v.gi;ply=v.i;$('games').value=selected;show();$('board').scrollIntoView({behavior:'smooth'})};root.append(sel)}
- });
-}
-const symbols={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-function stopEngine(){if(engine){engine.terminate();engine=null}}
-$('beforeMove').onclick=()=>{if(ply>0){ply--;show()}};
-$('analyze').onclick=()=>{
- const g=games[selected];if(!g)return;stopEngine();
- const fen=g.states[ply].fen;
- $('engineResult').textContent='Searching this position…';
- try{
- engine=new Worker(new URL('./rk-engine.js',import.meta.url),{type:'module'});
- engine.onmessage=({data})=>{if(!data.ok)$('engineResult').textContent='Search failed: '+data.error;
- else $('engineResult').textContent=data.san?'Suggested move: '+data.san+' ('+data.uci+') · depth '+data.depth+' · '+data.nodes+' nodes · experimental heuristic':'No legal move found.';
- stopEngine()};
- engine.onerror=()=>{stopEngine();$('engineResult').textContent='Engine could not load. Check browser network access and try again.'};
- engine.postMessage({fen,depth:3});
- }catch(e){$('engineResult').textContent='Engine unavailable: '+e.message}
-};
-function show(){
- stopEngine();$('engineResult').textContent='Local Racing Kings search · depth 3';
- const g=games[selected];if(!g)return;ply=Math.max(0,Math.min(ply,g.states.length-1));const s=g.states[ply],board=$('board');$('beforeMove').disabled=ply===0;board.replaceChildren();
- const rows=s.fen.split(' ')[0].split('/');let cells=[];for(const row of rows){let line=[];for(const c of row){if(/[1-8]/.test(c))line.push(...Array(Number(c)).fill(''));else line.push(c)}cells.push(line)}
- for(let y=0;y<8;y++)for(let x=0;x<8;x++){const sq=(7-y)*8+x;const cell=document.createElement('div');cell.className='sq '+((x+y)%2?'dark':'light');if(s.from===sq||s.to===sq)cell.classList.add('last');const p=cells[y][x];if(p){const span=document.createElement('span');span.className='piece '+(p===p.toUpperCase()?'white':'');span.textContent=symbols[p.toLowerCase()];cell.append(span)}if(y===7){const c=document.createElement('span');c.className='coord';c.textContent='abcdefgh'[x];cell.append(c)}board.append(cell)}
- $('position').textContent='Ply '+ply+' / '+(g.states.length-1)+' · '+(s.eval===null?'Evaluation unavailable':('Evaluation '+(s.eval>0?'+':'')+s.eval+' (White)'));
- $('moves').replaceChildren();g.states.forEach((st,i)=>{if(!i)return;const b=document.createElement('button');b.textContent=Math.ceil(i/2)+(i%2?'. ':'... ')+st.san;if(i===ply)b.className='active';b.onclick=()=>{ply=i;show()};$('moves').append(b)});
- $('detail').textContent=ply&&s.own?'Your move: '+s.san:'';
- const site=g.headers.get('Site');$('link').hidden=!(site&&/^https:\/\/lichess\.org\/[a-zA-Z0-9]{8}/.test(site));if(!$('link').hidden)$('link').href=site;
-}
-$('load').onclick=load;$('phase').onchange=rank;$('threshold').onchange=rank;$('games').onchange=()=>{selected=Number($('games').value);ply=0;show()};$('first').onclick=()=>{ply=0;show()};$('prev').onclick=()=>{ply--;show()};$('next').onclick=()=>{ply++;show()};$('last').onclick=()=>{ply=games[selected].states.length-1;show()};
-load();
-</script></html>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">PERSONAL OPPONENT PREPARATION</div>
+        <h1>Find the moves that decide your games.</h1>
+        <p>Load your rated Racing Kings games, analyze your decisions with Fairy-Stockfish, and focus on the mistakes that repeat most often.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="gamesHeading">
+        <div class="section-heading">
+          <div><div class="eyebrow">01 / GAME DATA</div><h2 id="gamesHeading">Load your matchup</h2></div>
+          <a id="apiLink" class="text-link" href="https://lichess.org/api/games/user/Mysterious_Past?vs=cr0c0d1l3&rated=true&tags=true&clocks=true&evals=true&opening=false&literate=false&perfType=racingKings" target="_blank" rel="noopener">Open Lichess export ↗</a>
+        </div>
+        <div class="form-grid">
+          <label>Your Lichess username<input id="username" type="text" value="Mysterious_Past" autocomplete="username"></label>
+          <label>Opponent username<input id="opponent" type="text" value="cr0c0d1l3" autocomplete="off"></label>
+        </div>
+        <div class="button-row">
+          <button id="loadBtn" class="primary-button" disabled>Load rated games</button>
+          <button id="cancelLoadBtn" class="secondary-button" hidden>Cancel loading</button>
+          <button id="uploadBtn" class="secondary-button" disabled>Upload PGN file</button>
+          <input id="pgnFile" type="file" accept=".pgn,.txt,text/plain" hidden>
+        </div>
+        <p id="loadStatus" class="status-message" role="status">Starting the study lab…</p>
+        <p class="helper-text">If your browser blocks Lichess requests, export the games from Lichess and upload the PGN file here. Games are processed in this browser.</p>
+      </section>
+
+      <section id="dashboard" hidden>
+        <section class="panel">
+          <div class="section-heading"><div><div class="eyebrow">02 / MATCHUP</div><h2>Overview</h2></div></div>
+          <div id="stats" class="stats-grid"></div>
+        </section>
+
+        <section class="panel engine-panel">
+          <div class="section-heading">
+            <div><div class="eyebrow">03 / ENGINE</div><h2>Fairy-Stockfish analysis</h2></div>
+            <span class="engine-version">WASM · RACING KINGS</span>
+          </div>
+          <p class="helper-text">The first engine load downloads the WebAssembly engine. It runs locally in your browser; no cloud engine account is required.</p>
+          <div class="button-row">
+            <button id="engineLoadBtn" class="secondary-button">Load engine</button>
+            <button id="currentAnalyzeBtn" class="secondary-button" disabled>Analyze current position</button>
+            <label class="inline-field">Position depth
+              <select id="singleDepth"><option value="12">12</option><option value="14" selected>14</option><option value="16">16</option><option value="18">18</option></select>
+            </label>
+          </div>
+          <p id="engineLoadStatus" class="status-message" role="status">Engine not loaded. Click “Load engine” to initialize Fairy-Stockfish.</p>
+          <p id="positionEngineResult" class="engine-result" aria-live="polite">No single-position engine result yet.</p>
+
+          <div class="subsection">
+            <h3>Analyze all your moves</h3>
+            <div class="form-grid form-grid-three">
+              <label>Games to analyze
+                <select id="gameLimit"><option value="10">Latest 10 games</option><option value="25" selected>Latest 25 games</option><option value="50">Latest 50 games</option><option value="100">Latest 100 games</option><option value="all">All loaded games</option></select>
+              </label>
+              <label>Search depth
+                <select id="bulkDepth"><option value="10" selected>10 · Faster</option><option value="12">12 · Balanced</option><option value="14">14 · Deeper</option><option value="16">16 · Slow</option></select>
+              </label>
+              <label>Analysis scope
+                <select id="phaseFilter"><option value="opening" selected>Opening · moves 1–10</option><option value="later">Later · move 11 onwards</option><option value="all">All moves</option></select>
+              </label>
+            </div>
+            <div class="button-row">
+              <button id="analyzeBtn" class="primary-button">Analyze my moves</button>
+              <button id="cancelAnalysisBtn" class="secondary-button" hidden>Stop analysis</button>
+              <label class="inline-field">Minimum loss
+                <select id="lossThreshold"><option value="0.5">0.5 pawns</option><option value="1" selected>1 pawn</option><option value="2">2 pawns</option><option value="3">3 pawns</option></select>
+              </label>
+            </div>
+            <progress id="analysisProgress" max="1" value="0"></progress>
+            <p id="analysisStatus" class="status-message" role="status">Not analyzed yet.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading"><div><div class="eyebrow">04 / STUDY PLAN</div><h2>Recurring mistakes</h2></div></div>
+          <p id="priorityIntro" class="helper-text">Run Fairy-Stockfish analysis to identify the recurring mistakes in these games.</p>
+          <div id="priorities" class="priority-list"></div>
+        </section>
+
+        <section id="boardPanel" class="panel">
+          <div class="section-heading"><div><div class="eyebrow">05 / GAME REVIEW</div><h2>Game explorer</h2></div></div>
+          <div class="game-picker">
+            <label>Selected game<select id="gameSelect"></select></label>
+            <div class="game-heading"><strong id="gameTitle"></strong><span id="positionLabel"></span></div>
+          </div>
+          <div class="board-layout">
+            <div class="board-column">
+              <div id="board" class="chessboard" aria-label="Racing Kings board"></div>
+              <div class="board-controls">
+                <button id="firstBtn" class="secondary-button" aria-label="First position" disabled>⇤</button>
+                <button id="prevBtn" class="secondary-button" aria-label="Previous move" disabled>←</button>
+                <button id="nextBtn" class="secondary-button" aria-label="Next move" disabled>→</button>
+                <button id="lastBtn" class="secondary-button" aria-label="Last position" disabled>⇥</button>
+              </div>
+              <a id="lichessGameLink" class="text-link game-link" target="_blank" rel="noopener" hidden>Open game on Lichess ↗</a>
+            </div>
+            <div class="move-column">
+              <h3>Move list</h3>
+              <div id="moves" class="moves-list"></div>
+              <div id="moveDetail" class="move-detail"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer>
+      <span>Beat Croc · Independent Racing Kings study tool</span>
+      <a href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Engine & open-source notices</a>
+    </footer>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
