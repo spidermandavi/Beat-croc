@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <meta name="description" content="Convert Racing Kings move-sheet PNGs into Beat Croc study JSON files.">
+  <title>Import move sheets — Beat Croc</title>
+  <link rel="stylesheet" href="./style.css?v=20261223-2">
+  <link rel="stylesheet" href="./study-pages.css?v=20261223-1">
+  <script>
+    window.coi = { quiet: false, coepCredentialless: () => true, coepDegrade: () => true };
+  </script>
+  <script src="./coi-serviceworker.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Beat Croc home">
+        <span class="brand-mark">BC</span>
+        <span><strong>BEAT CROC</strong><small>RACING KINGS STUDY LAB</small></span>
+      </a>
+      <nav class="topbar-nav" aria-label="Main navigation">
+        <a href="./">Analysis</a>
+        <a href="./study-importer.html" aria-current="page">Import moves</a>
+        <a href="./study-trainer.html">Train</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro study-intro">
+        <div class="eyebrow">MOVE LIBRARY / IMPORT</div>
+        <h1>Turn move sheets into study lines.</h1>
+        <p>Upload PNGs containing Racing Kings notation. Beat Croc reads the notation, separates bracketed sidelines from the mainline, checks the moves against Racing Kings rules, and exports one JSON study pack.</p>
+      </section>
+
+      <section class="panel study-panel">
+        <div class="section-heading">
+          <div><div class="eyebrow">01 / SOURCE IMAGES</div><h2>Add your PNG move sheets</h2></div>
+        </div>
+        <p class="helper-text">Each PNG becomes one named study line. Choose the color you are playing for each image. OCR runs in your browser; the image itself is not included in the exported JSON.</p>
+        <div class="upload-toolbar">
+          <label class="file-picker">Choose PNG files
+            <input id="pngFiles" type="file" accept="image/png,.png" multiple>
+          </label>
+          <label class="inline-field">Default color
+            <select id="defaultColor"><option value="white">White</option><option value="black">Black</option></select>
+          </label>
+          <button id="readAllBtn" class="secondary-button" disabled>Read all PNGs</button>
+        </div>
+        <div id="imageCards" class="study-cards"></div>
+        <p id="importStatus" class="status-message" role="status">Choose one or more PNG images to begin.</p>
+      </section>
+
+      <section class="panel study-panel">
+        <div class="section-heading">
+          <div><div class="eyebrow">02 / EXPORT</div><h2>Create your JSON file</h2></div>
+        </div>
+        <div class="form-grid">
+          <label>Study pack filename
+            <input id="packName" type="text" value="racing-kings-study-pack" autocomplete="off">
+          </label>
+          <label>Included move sheets
+            <input id="lineCount" type="text" value="0 PNGs added" readonly>
+          </label>
+        </div>
+        <div class="button-row">
+          <button id="buildBtn" class="primary-button" disabled>Validate and build JSON</button>
+          <button id="downloadBtn" class="secondary-button" disabled>Download JSON</button>
+          <a class="secondary-button button-link" href="https://github.com/spidermandavi/Beat-croc/upload/main/studies" target="_blank" rel="noopener">Open GitHub studies folder ↗</a>
+        </div>
+        <p id="buildStatus" class="status-message" role="status">Add PNGs and check their recognized notation before exporting.</p>
+        <div id="jsonOutput" class="json-output" hidden>
+          <strong>JSON preview</strong>
+          <pre id="jsonPreview"></pre>
+        </div>
+        <div class="steps-list">
+          <div><strong>1. Download</strong>Save the generated JSON file to your device.</div>
+          <div><strong>2. Upload</strong>Open the GitHub studies folder and upload the JSON file there.</div>
+          <div><strong>3. Train</strong>Open the Train page. It discovers JSON files in that folder automatically.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Beat Croc · Independent Racing Kings study tool</span>
+      <a href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Engine & open-source notices</a>
+    </footer>
+  </div>
+  <script type="module" src="./study-importer.js?v=20261223-1"></script>
+</body>
+</html>

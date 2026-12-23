@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <meta name="description" content="Practice your Racing Kings move lines against the clock.">
+  <title>Train move lines — Beat Croc</title>
+  <link rel="stylesheet" href="./style.css?v=20261223-2">
+  <link rel="stylesheet" href="./study-pages.css?v=20261223-1">
+  <script>
+    window.coi = { quiet: false, coepCredentialless: () => true, coepDegrade: () => true };
+  </script>
+  <script src="./coi-serviceworker.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Beat Croc home">
+        <span class="brand-mark">BC</span>
+        <span><strong>BEAT CROC</strong><small>RACING KINGS STUDY LAB</small></span>
+      </a>
+      <nav class="topbar-nav" aria-label="Main navigation">
+        <a href="./">Analysis</a>
+        <a href="./study-importer.html">Import moves</a>
+        <a href="./study-trainer.html" aria-current="page">Train</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro study-intro">
+        <div class="eyebrow">MOVE LIBRARY / TRAINING</div>
+        <h1>Know the line before the clock runs out.</h1>
+        <p>Beat Croc plays your opponent's moves automatically. You play every move assigned to your color. The timer covers the entire line, not each individual move.</p>
+      </section>
+
+      <section class="panel study-panel">
+        <div class="section-heading">
+          <div><div class="eyebrow">01 / TRAINING SETTINGS</div><h2>Choose your side and time</h2></div>
+          <button id="reloadStudiesBtn" class="secondary-button">Reload repository lines</button>
+        </div>
+        <div class="training-settings">
+          <label>Your color
+            <select id="trainingColor"><option value="white">White</option><option value="black">Black</option></select>
+          </label>
+          <label>Total time for the whole line
+            <select id="timeLimit">
+              <option value="60">1 minute</option>
+              <option value="30" selected>30 seconds</option>
+              <option value="20">20 seconds</option>
+              <option value="10">10 seconds</option>
+            </select>
+          </label>
+          <div class="file-setting"><span class="setting-label">Load additional JSON files</span>
+            <label class="file-picker">Choose JSON files
+              <input id="studyFiles" type="file" accept=".json,application/json" multiple>
+            </label>
+          </div>
+        </div>
+        <div class="training-actions">
+          <button id="startBtn" class="primary-button" disabled>Start random line</button>
+        </div>
+        <div id="repositoryStatus" class="training-status" role="status">Loading study lines from GitHub…</div>
+        <div class="line-counts">
+          <span id="whiteCount" class="line-count">White: 0 lines</span>
+          <span id="blackCount" class="line-count">Black: 0 lines</span>
+          <span id="sourceCount" class="line-count">0 JSON files</span>
+        </div>
+        <p class="helper-text">Repository JSON files are discovered automatically from <code>studies/</code>. You can also load files from your device. Mainlines are selected more often; each sideline has a lower selection weight. The immediately previous line is excluded when continuing.</p>
+      </section>
+
+      <section id="practicePanel" class="panel study-panel" hidden>
+        <div class="training-meta">
+          <div>
+            <div class="eyebrow">02 / PLAY THE LINE</div>
+            <strong id="lineTitle">Racing Kings study line</strong>
+            <div id="lineSubtitle" class="helper-text"></div>
+          </div>
+          <div id="timer" class="timer-readout" aria-live="off">00:30</div>
+        </div>
+        <div class="practice-layout">
+          <div class="board-column">
+            <div id="practiceBoard" class="practice-board" role="group" aria-label="Interactive Racing Kings board"></div>
+            <div class="practice-controls">
+              <button id="retryBtn" class="secondary-button" hidden>Retry this line</button>
+              <button id="continueBtn" class="primary-button" hidden>Continue with another line</button>
+            </div>
+          </div>
+          <div class="move-column">
+            <h3 id="movePrompt">Your move</h3>
+            <div id="practiceStatus" class="practice-hint" aria-live="polite">Play the correct move on the board.</div>
+            <h3 style="margin-top:18px">Moves played</h3>
+            <div id="practiceHistory" class="practice-history"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Beat Croc · Independent Racing Kings study tool</span>
+      <a href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Engine & open-source notices</a>
+    </footer>
+  </div>
+  <script type="module" src="./study-trainer.js?v=20261223-1"></script>
+</body>
+</html>

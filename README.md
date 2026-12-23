@@ -12,6 +12,12 @@ A browser-based opponent study tool for Racing Kings. It loads rated games from 
 - Choose search depth, game count, phase, and minimum evaluation loss.
 - Optional official Racing Kings NNUE upload for stronger variant-specific evaluation.
 
+## Move-sheet import and timed training
+
+- Open `study-importer.html` to upload PNG move sheets. Browser OCR reads the notation; review and correct the text, then export a JSON study pack. Mainline moves outside brackets are the primary line; bracketed move variations are stored as sidelines.
+- Upload exported `.json` files to the repository `studies/` folder. `study-trainer.html` discovers JSON files in that folder automatically, or you can load JSON files from your device.
+- The trainer filters by the color stored with each line, uses a single timer for the entire line, automatically plays the opponent moves, and selects sidelines less often than mainlines.
+
 ## Run locally
 
 The site uses ES modules, WebAssembly, and a service worker. Serve the repository over HTTPS or from localhost; opening `index.html` as a `file://` URL will not work.

@@ -1,0 +1,82 @@
+/* Shared navigation and pages for Beat Croc's move-training tools. */
+.topbar-nav{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:18px}
+.topbar-nav a{color:var(--muted);font-size:12px;text-decoration:none;padding:7px 10px;border:1px solid transparent;border-radius:8px;white-space:nowrap}
+.topbar-nav a:hover,.topbar-nav a[aria-current="page"]{color:var(--text);border-color:var(--border);background:#1b2b35}
+.study-intro{max-width:820px;margin-bottom:26px}
+.study-intro p{max-width:760px}
+.study-panel{margin-top:18px}
+.study-panel .helper-text{max-width:780px}
+.upload-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.file-picker{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:9px 13px;border:1px dashed #5c7887;border-radius:9px;background:#172832;color:#dce8eb;font-size:13px;font-weight:600;cursor:pointer}
+.file-picker:hover{border-color:var(--accent);background:#1c342f}
+.file-picker input{display:none}
+.study-cards{display:grid;grid-template-columns:1fr;gap:13px;margin-top:18px}
+.png-card{padding:16px;border:1px solid var(--border);border-radius:11px;background:#121e27}
+.png-card-head{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.png-preview{width:88px;height:76px;object-fit:contain;background:#0b141a;border:1px solid #2a3e49;border-radius:7px;flex:0 0 auto}
+.png-heading{min-width:0;flex:1}
+.png-heading strong{display:block;overflow-wrap:anywhere;font-size:14px}
+.png-heading span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.png-card-head button{padding:7px 10px;font-size:12px}
+.study-fields{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(150px,.6fr);gap:12px;margin-bottom:12px}
+.study-textarea{display:block;width:100%;min-height:128px;resize:vertical;padding:11px 12px;border:1px solid #3a4f5c;border-radius:8px;background:#101b23;color:var(--text);font:13px/1.55 'DM Mono',monospace}
+.study-textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px #7fb69a22}
+.study-card-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px}
+.study-card-status{font-size:12px;color:var(--muted);min-height:18px}
+.study-card-status.error{color:#f0a79d}
+.study-card-status.success{color:#a7d6b7}
+.json-output{margin-top:16px;padding:14px;border:1px solid var(--border);border-radius:9px;background:#0d171e}
+.json-output pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 'DM Mono',monospace;color:#c9d9d4}
+.steps-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.steps-list div{padding:12px;border:1px solid var(--border);border-radius:9px;background:#121e27;font-size:12px;color:var(--muted)}
+.steps-list strong{display:block;color:var(--text);font-size:13px;margin-bottom:4px}
+.file-setting{display:flex;flex-direction:column;gap:7px}
+.setting-label{font-size:13px;font-weight:600;color:#c5d0d5}
+.training-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
+.training-settings .button-row{margin-top:0}
+.training-settings .wide-setting{grid-column:span 1}
+.training-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.training-status{min-height:24px;color:#cddadd;font-size:13px;margin-top:12px}
+.training-status.error{color:#f0a79d}
+.training-status.success{color:#a7d6b7}
+.training-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.training-meta strong{font-size:14px}
+.timer-readout{font:700 24px 'DM Mono',monospace;letter-spacing:1px;color:#dbeee2;padding:8px 13px;border:1px solid #446251;background:#15271f;border-radius:9px;min-width:94px;text-align:center}
+.practice-layout{display:grid;grid-template-columns:minmax(260px,480px) minmax(220px,1fr);gap:24px;align-items:start}
+.practice-board{width:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;border:5px solid #273943;border-radius:7px;overflow:hidden;background:#dfe8de;touch-action:manipulation}
+.practice-square{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;cursor:pointer;user-select:none}
+.practice-square.light{background:#e2e8dd}
+.practice-square.dark{background:#829d90}
+.practice-square.selected{box-shadow:inset 0 0 0 4px #e3c36c}
+.practice-square .piece{font-size:clamp(27px,5vw,52px);line-height:1;pointer-events:none}
+.practice-square .rank-label,.practice-square .file-label{pointer-events:none}
+.practice-controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.practice-controls button{flex:1}
+.practice-history{max-height:390px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.practice-history-item{padding:8px 10px;border:1px solid #2b3e49;background:#111d25;border-radius:7px;font:12px 'DM Mono',monospace;display:flex;justify-content:space-between;gap:10px}
+.practice-history-item.own{border-left:3px solid #739b81}
+.practice-history-item span:last-child{color:var(--muted);white-space:nowrap}
+.practice-hint{margin-top:12px;padding:12px;border:1px solid #2d414e;background:#111d25;border-radius:8px;color:#cddadd;font-size:13px}
+.practice-hint.error{color:#f0a79d;border-color:#80483f}
+.practice-hint.success{color:#a7d6b7;border-color:#406d54}
+.line-counts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.line-count{border:1px solid var(--border);background:#111d25;border-radius:100px;padding:5px 10px;color:var(--muted);font-size:11px}
+.button-link{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:760px){
+  .page-shell{padding:0 14px}
+  .topbar{height:auto;min-height:65px;flex-wrap:wrap;padding:10px 0;gap:8px}
+  .topbar-nav{order:3;width:100%;margin:0;justify-content:flex-start}
+  .topbar .status-pill{margin-left:auto}
+  .practice-layout{grid-template-columns:1fr}
+  .practice-layout .board-column{max-width:510px;margin:auto;width:100%}
+  .training-settings{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+  .study-fields{grid-template-columns:1fr}
+  .steps-list{grid-template-columns:1fr}
+  .training-settings{grid-template-columns:1fr}
+  .training-meta{align-items:flex-start}
+  .timer-readout{font-size:21px}
+  .png-preview{width:68px;height:62px}
+  .practice-square .piece{font-size:clamp(24px,8.5vw,44px)}
+}
