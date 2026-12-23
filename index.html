@@ -72,6 +72,16 @@
             </label>
           </div>
           <p id="engineLoadStatus" class="status-message" role="status">Engine not loaded. Click “Load engine” to initialize Fairy-Stockfish.</p>
+          <div class="nnue-box">
+            <h3>Official Racing Kings neural network (NNUE)</h3>
+            <p class="helper-text">For the strongest available evaluation, download the official Racing Kings network (about 45.5 MiB), then load that file here. The engine is not marked as NNUE until the network is successfully installed.</p>
+            <div class="button-row">
+              <a id="nnueDownloadLink" class="secondary-button button-link" href="https://drive.google.com/u/0/uc?export=download&id=1Tiq8FqSu7eiekE2iaWQzSdJPg-mhvLzJ" target="_blank" rel="noopener">Download Racing Kings NNUE ↗</a>
+              <button id="nnueUploadBtn" class="secondary-button" disabled>Load downloaded .nnue file</button>
+              <input id="nnueFile" type="file" accept=".nnue,application/octet-stream" hidden>
+            </div>
+            <p id="nnueStatus" class="status-message" role="status">Classical evaluation is active until the official Racing Kings network is loaded.</p>
+          </div>
           <p id="positionEngineResult" class="engine-result" aria-live="polite">No single-position engine result yet.</p>
 
           <div class="subsection">
