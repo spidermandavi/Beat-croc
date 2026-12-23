@@ -51,7 +51,6 @@ function buildApiUrl() {
     opening: "false",
     literate: "false",
     perfType: "racingKings",
-    max: "1000",
     sort: "dateDesc"
   });
   return API_BASE + encodeURIComponent(username) + "?" + params.toString();
