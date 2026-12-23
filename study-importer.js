@@ -178,7 +178,7 @@ async function readAll() {
     await readOne(entry);
     completed++;
   }
-  $("readAllBtn").disabled = entries.length === 0;
+  $("readAllBtn").disabled = !entries.some(entry => !entry.manual);
   setStatus("importStatus", "OCR checked " + completed + " image(s). Review the recognized notation in each card before building the JSON.");
 }
 
@@ -247,7 +247,7 @@ function buildJson() {
   $("downloadBtn").disabled = false;
 
   if (failures.length) {
-    setStatus("buildStatus", "Built " + validLines.length + " valid line(s). " + failures.length + " image(s) were skipped; fix their errors and rebuild to include them.", "error");
+    setStatus("buildStatus", "Built " + validLines.length + " valid line(s). " + failures.length + " line(s) failed validation; correct them and rebuild to include them.", "error");
   } else {
     setStatus("buildStatus", "Success. " + validLines.length + " line(s) validated for Racing Kings. Download the JSON and upload it into the repository's studies/ folder.", "success");
   }
