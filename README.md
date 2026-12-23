@@ -4,7 +4,7 @@ A browser-based opponent study tool for Racing Kings. It loads rated games from 
 
 ## Features
 
-- Load up to 1,000 rated Racing Kings games for a selected opponent.
+- Load the complete rated Racing Kings game archive for a selected opponent.
 - Upload a PGN export when the browser blocks direct Lichess API requests.
 - Browse games move by move on a board.
 - Run Fairy-Stockfish WebAssembly analysis on the current position or your moves across multiple games.
