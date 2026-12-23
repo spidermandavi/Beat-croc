@@ -615,6 +615,7 @@ async function ensureEngine() {
     await commandAndWait("isready", (line) => line === "readyok", 60000);
     engineReady = true;
     setEngineBadge("Fairy-Stockfish ready", "success");
+    $("currentAnalyzeBtn").disabled = false;
     setText("engineLoadStatus", "Ready · Racing Kings variant · NNUE enabled when supported · 1 thread.");
   })();
   try {
@@ -660,7 +661,7 @@ function runEngineSearch(fen, depth, onProgress) {
 }
 
 async function cachedSearch(fen, depth, onProgress) {
-  const key = fenKey(fen) + "|depth=" + depth;
+  const key = String(fen).trim() + "|depth=" + depth;
   if (engineCache.has(key)) return await engineCache.get(key);
   const promise = runEngineSearch(fen, depth, onProgress);
   engineCache.set(key, promise);
@@ -684,7 +685,9 @@ function showManualResult(result, depth) {
 
 async function analyzeCurrentPosition() {
   if (!games.length || analysisBusy) return;
+  analysisBusy = true;
   $("currentAnalyzeBtn").disabled = true;
+  $("analyzeBtn").disabled = true;
   try {
     await ensureEngine();
     const fen = games[selectedGame].states[selectedPly].fen;
@@ -698,7 +701,9 @@ async function analyzeCurrentPosition() {
   } catch (error) {
     setText("positionEngineResult", "Engine analysis failed: " + (error.message || String(error)));
   } finally {
-    $("currentAnalyzeBtn").disabled = false;
+    analysisBusy = false;
+    $("currentAnalyzeBtn").disabled = !engineReady;
+    $("analyzeBtn").disabled = false;
   }
 }
 
@@ -727,8 +732,8 @@ async function analyzeMyMoves() {
 
   const positions = new Map();
   for (const task of tasks) {
-    positions.set(fenKey(task.beforeFen), task.beforeFen);
-    positions.set(fenKey(task.afterFen), task.afterFen);
+    positions.set(String(task.beforeFen).trim(), task.beforeFen);
+    positions.set(String(task.afterFen).trim(), task.afterFen);
   }
 
   const depth = Number($("bulkDepth").value);
@@ -759,8 +764,8 @@ async function analyzeMyMoves() {
 
     let completed = 0;
     for (const task of tasks) {
-      const before = results.get(fenKey(task.beforeFen));
-      const after = results.get(fenKey(task.afterFen));
+      const before = results.get(String(task.beforeFen).trim());
+      const after = results.get(String(task.afterFen).trim());
       if (!before || !after || !Number.isFinite(before.whiteScore) || !Number.isFinite(after.whiteScore)) continue;
       const userSign = task.game.white ? 1 : -1;
       const loss = Math.max(0, before.whiteScore * userSign - after.whiteScore * userSign);
