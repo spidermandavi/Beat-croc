@@ -85,3 +85,10 @@ footer a{color:var(--muted)}
 [hidden]{display:none!important}
 @media(max-width:760px){.page-shell{padding:0 14px}.topbar{height:65px}main{padding:30px 0 44px}.panel{padding:17px}.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.board-layout{grid-template-columns:1fr}.board-column{max-width:510px;margin:auto;width:100%}.move-column{margin-top:8px}.game-picker{grid-template-columns:1fr}.section-heading{align-items:flex-start}}
 @media(max-width:520px){.form-grid,.form-grid-three{grid-template-columns:1fr}.section-heading{flex-direction:column}.section-heading .text-link{align-self:flex-start}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.priority-row{align-items:flex-start}.priority-row button{padding:8px 10px}.engine-version{white-space:normal}.piece{font-size:clamp(25px,9vw,45px)}}
+
+.nnue-box{margin-top:16px;padding:17px;border:1px solid #476252;background:#162820;border-radius:10px}
+.nnue-box h3{margin:0 0 7px;color:#cce8d4}
+.nnue-box .helper-text{max-width:760px;margin-top:0}
+.button-link{display:inline-flex;align-items:center;text-decoration:none;font-size:13px;font-weight:600}
+.button-link:hover{text-decoration:none}
+#nnueStatus{overflow-wrap:anywhere}
