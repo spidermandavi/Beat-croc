@@ -6,6 +6,17 @@
 .study-intro p{max-width:760px}
 .study-panel{margin-top:18px}
 .study-panel .helper-text{max-width:780px}
+
+.manual-entry-label{display:block;font-size:13px;font-weight:650;color:#dce8eb;margin:12px 0 7px}
+.manual-entry-textarea{display:block;width:100%;min-height:180px;padding:14px;border:1px solid #49616d;border-radius:10px;background:#0d171e;color:#eef4f1;font:15px/1.65 'DM Mono',monospace;resize:vertical;box-sizing:border-box;touch-action:manipulation;-webkit-user-select:text;user-select:text}
+.manual-entry-textarea::placeholder{color:#71838b}
+.manual-entry-textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px #7fb69a22}
+.manual-entry-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.manual-entry-hint{font-size:12px;color:var(--muted)}
+.source-image-divider{display:flex;align-items:center;gap:12px;margin:22px 0 13px;color:var(--muted);font-size:12px}
+.source-image-divider:before,.source-image-divider:after{content:"";height:1px;background:var(--border);flex:1}
+.manual-preview{display:grid;place-items:center;color:#d4e5da;font:700 14px 'DM Mono',monospace}
+
 .upload-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .file-picker{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:9px 13px;border:1px dashed #5c7887;border-radius:9px;background:#172832;color:#dce8eb;font-size:13px;font-weight:600;cursor:pointer}
 .file-picker:hover{border-color:var(--accent);background:#1c342f}
