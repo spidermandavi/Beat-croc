@@ -618,7 +618,7 @@ async function ensureEngine() {
     engineReady = true;
     setEngineBadge("Fairy-Stockfish · classical", "success");
     $("currentAnalyzeBtn").disabled = false;
-    $("nnueUploadBtn").disabled = false;
+    $("nnueUploadBtn").disabled = analysisBusy;
     setText("engineLoadStatus", "Ready · Racing Kings variant · classical evaluation active until the official NNUE file is loaded · 1 thread.");
     setText("nnueStatus", "Engine ready. To enable the stronger Racing Kings NNUE evaluation, download the official network and load the .nnue file below.");
   })();
@@ -682,45 +682,56 @@ async function cachedSearch(fen, depth, onProgress) {
 
 async function loadRacingKingsNnue(file) {
   if (!file) return;
-  if (!engineReady) await ensureEngine();
-  if (!engine || !engine.FS || typeof engine.FS.writeFile !== "function") {
-    throw new Error("The engine does not expose its virtual file system, so the NNUE network cannot be installed.");
-  }
-  if (!file.name.toLowerCase().includes("racingkings") || !file.name.toLowerCase().endsWith(".nnue")) {
-    throw new Error("Please choose the official file named " + RACING_KINGS_NNUE + ".");
-  }
-  if (file.size !== RACING_KINGS_NNUE_BYTES) {
-    throw new Error("The selected file is " + file.size.toLocaleString() + " bytes; the official Racing Kings NNUE must be exactly " + RACING_KINGS_NNUE_BYTES.toLocaleString() + " bytes.");
-  }
-  setText("nnueStatus", "Reading the 45.5 MiB Racing Kings network…");
-  const buffer = await file.arrayBuffer();
-  const data = new Uint8Array(buffer);
-  if (data.byteLength !== RACING_KINGS_NNUE_BYTES) {
-    throw new Error("The network file size changed while it was being read. Please download it again.");
-  }
-  setText("nnueStatus", "Installing the network into Fairy-Stockfish…");
-  engine.FS.writeFile("/" + RACING_KINGS_NNUE, data);
-  engine.postMessage("setoption name EvalFile value /" + RACING_KINGS_NNUE);
-  engine.postMessage("setoption name Use NNUE value true");
-  await commandAndWait("isready", (line) => line === "readyok", 120000);
-  engine.postMessage("ucinewgame");
-  await commandAndWait("isready", (line) => line === "readyok", 120000);
-  nnueLoaded = true;
-  engineCache.clear();
-  for (const game of games) {
-    for (const state of game.states) {
-      delete state.engineAnalysis;
-      delete state.positionAnalysis;
+  if (analysisBusy) throw new Error("Wait for the current analysis to finish before changing the evaluation network.");
+  analysisBusy = true;
+  $("analyzeBtn").disabled = true;
+  $("currentAnalyzeBtn").disabled = true;
+  $("nnueUploadBtn").disabled = true;
+  try {
+    if (!engineReady) await ensureEngine();
+    if (!engine || !engine.FS || typeof engine.FS.writeFile !== "function") {
+      throw new Error("The engine does not expose its virtual file system, so the NNUE network cannot be installed.");
     }
+    if (!file.name.toLowerCase().includes("racingkings") || !file.name.toLowerCase().endsWith(".nnue")) {
+      throw new Error("Please choose the official file named " + RACING_KINGS_NNUE + ".");
+    }
+    if (file.size !== RACING_KINGS_NNUE_BYTES) {
+      throw new Error("The selected file is " + file.size.toLocaleString() + " bytes; the official Racing Kings NNUE must be exactly " + RACING_KINGS_NNUE_BYTES.toLocaleString() + " bytes.");
+    }
+    setText("nnueStatus", "Reading the 45.5 MiB Racing Kings network…");
+    const buffer = await file.arrayBuffer();
+    const data = new Uint8Array(buffer);
+    if (data.byteLength !== RACING_KINGS_NNUE_BYTES) {
+      throw new Error("The network file size changed while it was being read. Please download it again.");
+    }
+    setText("nnueStatus", "Installing the network into Fairy-Stockfish…");
+    engine.FS.writeFile("/" + RACING_KINGS_NNUE, data);
+    engine.postMessage("setoption name EvalFile value /" + RACING_KINGS_NNUE);
+    engine.postMessage("setoption name Use NNUE value true");
+    await commandAndWait("isready", (line) => line === "readyok", 120000);
+    engine.postMessage("ucinewgame");
+    await commandAndWait("isready", (line) => line === "readyok", 120000);
+    nnueLoaded = true;
+    engineCache.clear();
+    for (const game of games) {
+      for (const state of game.states) {
+        delete state.engineAnalysis;
+        delete state.positionAnalysis;
+      }
+    }
+    rankPriorities();
+    setEngineBadge("Fairy-Stockfish + NNUE", "success");
+    setText("engineLoadStatus", "Ready · Racing Kings NNUE loaded · 1 thread.");
+    setText("nnueStatus", "Official Racing Kings NNUE successfully loaded. New analysis uses the neural-network evaluation. Previous analysis results were cleared so they are not mixed with the older classical evaluation.");
+    setText("analysisStatus", "NNUE is now active. Run the analysis again to calculate the positions with the stronger network.");
+    setText("positionEngineResult", "NNUE active. Analyze this position to get an updated result.");
+  } finally {
+    analysisBusy = false;
+    $("analyzeBtn").disabled = false;
+    $("currentAnalyzeBtn").disabled = !engineReady;
+    $("nnueUploadBtn").disabled = !engineReady;
   }
-  rankPriorities();
-  setEngineBadge("Fairy-Stockfish + NNUE", "success");
-  setText("engineLoadStatus", "Ready · Racing Kings NNUE loaded · 1 thread.");
-  setText("nnueStatus", "Official Racing Kings NNUE successfully loaded. New analysis uses the neural-network evaluation. Previous analysis results were cleared so they are not mixed with the older classical evaluation.");
-  setText("analysisStatus", "NNUE is now active. Run the analysis again to calculate the positions with the stronger network.");
-  setText("positionEngineResult", "NNUE active. Analyze this position to get an updated result.");
 }
-
 function showManualResult(result, depth) {
   if (!result || !result.bestmove || result.bestmove === "(none)") {
     setText("positionEngineResult", "The engine did not return a legal move.");
@@ -749,6 +760,7 @@ async function analyzeCurrentPosition() {
   } finally {
     analysisBusy = false;
     $("currentAnalyzeBtn").disabled = !engineReady;
+    $("nnueUploadBtn").disabled = !engineReady;
     $("analyzeBtn").disabled = false;
   }
 }
@@ -839,6 +851,7 @@ async function analyzeMyMoves() {
     $("analyzeBtn").disabled = false;
     $("cancelAnalysisBtn").hidden = true;
     $("currentAnalyzeBtn").disabled = !engineReady;
+    $("nnueUploadBtn").disabled = !engineReady;
     setEngineBadge(engineReady ? (nnueLoaded ? "Fairy-Stockfish + NNUE" : "Fairy-Stockfish · classical") : "Engine unavailable", engineReady ? "success" : "error");
   }
 }
