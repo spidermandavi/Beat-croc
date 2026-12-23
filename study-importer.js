@@ -54,9 +54,9 @@ function createCard(file) {
   const heading = document.createElement("div");
   heading.className = "png-heading";
   const fileName = document.createElement("strong");
-  fileName.textContent = file.name || "Pasted image.png";
+  fileName.textContent = file.name || "Pasted image";
   const fileMeta = document.createElement("span");
-  fileMeta.textContent = Math.max(1, Math.round(file.size / 1024)) + " KB · PNG source";
+  fileMeta.textContent = Math.max(1, Math.round(file.size / 1024)) + " KB · image source";
   heading.append(fileName, fileMeta);
   const remove = document.createElement("button");
   remove.type = "button";
@@ -78,7 +78,7 @@ function createCard(file) {
   nameLabel.textContent = "Line name";
   entry.nameInput = document.createElement("input");
   entry.nameInput.type = "text";
-  entry.nameInput.value = file.name.replace(/\.png$/i, "");
+  entry.nameInput.value = file.name.replace(/\.(png|jpe?g|webp|gif|heic|heif)$/i, "");
   entry.nameInput.autocomplete = "off";
   nameLabel.append(entry.nameInput);
   const colorLabel = document.createElement("label");
@@ -186,7 +186,7 @@ function validateEntry(entry) {
 
   return {
     id: entry.id,
-    name: entry.nameInput.value.trim() || entry.file.name.replace(/\.png$/i, ""),
+    name: entry.nameInput.value.trim() || entry.file.name.replace(/\.(png|jpe?g|webp|gif|heic|heif)$/i, ""),
     sourceImage: entry.file.name,
     color: entry.colorSelect.value,
     mainline: extracted.mainline,
