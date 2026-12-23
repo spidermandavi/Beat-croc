@@ -1,0 +1,69 @@
+{
+  "format": "beat-croc-study-pack",
+  "version": 1,
+  "name": "racing-kings-study-pack",
+  "createdAt": "2026-12-23T13:34:06.497Z",
+  "lines": [
+    {
+      "id": "ccb8239e-002a-4417-942f-cdc5561d870c",
+      "name": "Typed line 1",
+      "sourceImage": "Manual text entry",
+      "color": "black",
+      "mainline": [
+        "Bd4",
+        "Kb3",
+        "Kg3",
+        "Kc4",
+        "Kf4",
+        "Kd5",
+        "Qh6",
+        "Qa4",
+        "Rg8",
+        "Rb6",
+        "Qf6",
+        "Re6",
+        "R1g7",
+        "Bh7",
+        "Rxh7",
+        "Qd7",
+        "Kf5",
+        "Kd6",
+        "Kg6",
+        "Kc7",
+        "Qxe6",
+        "Rb8",
+        "Qa6",
+        "Rd8",
+        "Qa8",
+        "Rxa8",
+        "Rxa8",
+        "Kb7",
+        "Rg8",
+        "Nc4"
+      ],
+      "sidelines": [
+        {
+          "moves": [
+            "Bd4",
+            "Kb3",
+            "Kg3",
+            "Kc4",
+            "Kf4",
+            "Kd5",
+            "Qh6",
+            "Qa4",
+            "Nxc2",
+            "Rb6",
+            "Qf6",
+            "Rd6",
+            "Rg7",
+            "Kc6",
+            "Kg5",
+            "Qxd4"
+          ],
+          "weight": 0.4
+        }
+      ]
+    }
+  ]
+}
