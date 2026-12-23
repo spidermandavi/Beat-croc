@@ -616,7 +616,7 @@ async function ensureEngine() {
     engine.postMessage("ucinewgame");
     await commandAndWait("isready", (line) => line === "readyok", 60000);
     engineReady = true;
-    setEngineBadge("Fairy-Stockfish ready", "success");
+    setEngineBadge("Fairy-Stockfish · classical", "success");
     $("currentAnalyzeBtn").disabled = false;
     $("nnueUploadBtn").disabled = false;
     setText("engineLoadStatus", "Ready · Racing Kings variant · classical evaluation active until the official NNUE file is loaded · 1 thread.");
