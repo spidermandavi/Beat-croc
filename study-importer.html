@@ -7,7 +7,7 @@
   <meta name="description" content="Convert Racing Kings move-sheet PNGs into Beat Croc study JSON files.">
   <title>Import move sheets — Beat Croc</title>
   <link rel="stylesheet" href="./style.css?v=20261223-2">
-  <link rel="stylesheet" href="./study-pages.css?v=20261223-3">
+  <link rel="stylesheet" href="./study-pages.css?v=20261223-4">
 </head>
 <body>
   <div class="page-shell">
@@ -32,20 +32,25 @@
 
       <section class="panel study-panel">
         <div class="section-heading">
-          <div><div class="eyebrow">01 / SOURCE IMAGES</div><h2>Add your move-sheet images</h2></div>
+          <div><div class="eyebrow">01 / ADD MOVES</div><h2>Enter your moves</h2></div>
         </div>
-        <p class="helper-text">Each image becomes one named study line. Choose the color you are playing for each image. OCR runs in your browser; the image itself is not included in the exported JSON.</p>
+        <p class="helper-text">The simplest option: type your Racing Kings moves directly below. You can still add a picture afterwards if you want OCR to read it.</p>
+        <label class="manual-entry-label" for="manualNotation">Type your moves here</label>
+        <textarea id="manualNotation" class="manual-entry-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Example: 1. e4 e5 2. Nf3 (2. Nc3) Nc6 3. Bc4"></textarea>
+        <div class="manual-entry-actions">
+          <button type="button" id="addTypedMovesBtn" class="primary-button">Add typed moves</button>
+          <span class="manual-entry-hint">You can edit the moves again before exporting.</span>
+        </div>
+        <div class="source-image-divider"><span>Or add a move-sheet image</span></div>
         <div class="upload-toolbar">
           <label class="file-picker">Choose from Photos / Files
             <input id="pngFiles" type="file" accept="image/*,.png" multiple>
           </label>
-          <button type="button" id="pasteBtn" class="secondary-button">Paste image</button>
           <label class="inline-field">Default color
             <select id="defaultColor"><option value="white">White</option><option value="black">Black</option></select>
           </label>
           <button id="readAllBtn" class="secondary-button" disabled>Read all images</button>
         </div>
-        <div id="pasteZone" class="paste-zone" contenteditable="true" role="textbox" aria-multiline="false" aria-label="Paste an image here" spellcheck="false" tabindex="0"><strong>On iPad:</strong> Copy an image in Photos, tap and hold inside this box, then choose Paste. Or use “Choose from Photos / Files” above. On desktop, Ctrl+V / Cmd+V also works.</div>
         <div id="imageCards" class="study-cards"></div>
         <p id="importStatus" class="status-message" role="status">Choose one or more images to begin.</p>
       </section>
@@ -59,7 +64,7 @@
             <input id="packName" type="text" value="racing-kings-study-pack" autocomplete="off">
           </label>
           <label>Included move sheets
-            <input id="lineCount" type="text" value="0 PNGs added" readonly>
+            <input id="lineCount" type="text" value="0 study lines added" readonly>
           </label>
         </div>
         <div class="button-row">
@@ -67,7 +72,7 @@
           <button id="downloadBtn" class="secondary-button" disabled>Download JSON</button>
           <a class="secondary-button button-link" href="https://github.com/spidermandavi/Beat-croc/upload/main/studies" target="_blank" rel="noopener">Open GitHub studies folder ↗</a>
         </div>
-        <p id="buildStatus" class="status-message" role="status">Add PNGs and check their recognized notation before exporting.</p>
+        <p id="buildStatus" class="status-message" role="status">Add typed moves or images, then validate the notation before exporting.</p>
         <div id="jsonOutput" class="json-output" hidden>
           <strong>JSON preview</strong>
           <pre id="jsonPreview"></pre>
@@ -85,6 +90,6 @@
       <a href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Engine & open-source notices</a>
     </footer>
   </div>
-  <script type="module" src="./study-importer.js?v=20261223-3"></script>
+  <script type="module" src="./study-importer.js?v=20261223-4"></script>
 </body>
 </html>
