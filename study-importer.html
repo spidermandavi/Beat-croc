@@ -32,9 +32,9 @@
 
       <section class="panel study-panel">
         <div class="section-heading">
-          <div><div class="eyebrow">01 / SOURCE IMAGES</div><h2>Add your PNG move sheets</h2></div>
+          <div><div class="eyebrow">01 / SOURCE IMAGES</div><h2>Add your move-sheet images</h2></div>
         </div>
-        <p class="helper-text">Each PNG becomes one named study line. Choose the color you are playing for each image. OCR runs in your browser; the image itself is not included in the exported JSON.</p>
+        <p class="helper-text">Each image becomes one named study line. Choose the color you are playing for each image. OCR runs in your browser; the image itself is not included in the exported JSON.</p>
         <div class="upload-toolbar">
           <label class="file-picker">Choose from Photos / Files
             <input id="pngFiles" type="file" accept="image/*,.png" multiple>
@@ -43,11 +43,11 @@
           <label class="inline-field">Default color
             <select id="defaultColor"><option value="white">White</option><option value="black">Black</option></select>
           </label>
-          <button id="readAllBtn" class="secondary-button" disabled>Read all PNGs</button>
+          <button id="readAllBtn" class="secondary-button" disabled>Read all images</button>
         </div>
         <div id="pasteZone" class="paste-zone" contenteditable="true" role="textbox" aria-multiline="false" aria-label="Paste an image here" spellcheck="false" tabindex="0"><strong>On iPad:</strong> Copy an image in Photos, tap and hold inside this box, then choose Paste. Or use “Choose from Photos / Files” above. On desktop, Ctrl+V / Cmd+V also works.</div>
         <div id="imageCards" class="study-cards"></div>
-        <p id="importStatus" class="status-message" role="status">Choose one or more PNG images to begin.</p>
+        <p id="importStatus" class="status-message" role="status">Choose one or more images to begin.</p>
       </section>
 
       <section class="panel study-panel">
