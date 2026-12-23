@@ -5,8 +5,9 @@ Beat Croc uses the following third-party software in the browser.
 ## Fairy-Stockfish NNUE WebAssembly
 
 - Engine: Fairy-Stockfish NNUE WebAssembly, package version `1.1.12`.
-- The JavaScript loader and pthread worker are vendored as `stockfish.js` and `stockfish.worker.js` from the 1.1.12 distribution. The loader's WebAssembly shared-memory maximum is capped at 512 MiB for better compatibility with memory-limited browsers.
+- The JavaScript loader and pthread worker are vendored as `stockfish.js` and `stockfish.worker.js` from the 1.1.12 distribution. The loader's WebAssembly shared-memory maximum is capped at 512 MiB for better compatibility with memory-limited browsers; the change is documented at https://github.com/mercyk24/co-luyen-tap/blob/main/engine/README.md.
 - The WebAssembly binary is fetched from the pinned jsDelivr package URL at runtime.
+- Contributor attributions: [AUTHORS-Fairy-Stockfish.txt](./AUTHORS-Fairy-Stockfish.txt).
 - Upstream engine: https://github.com/fairy-stockfish/Fairy-Stockfish
 - WebAssembly packaging/source: https://github.com/fairy-stockfish/fairy-stockfish.wasm/tree/nnue
 - License: GNU GPL version 3. See [COPYING-GPL-3.0.txt](./COPYING-GPL-3.0.txt).
