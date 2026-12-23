@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101a22">
   <meta name="description" content="Analyze your Racing Kings games against an opponent with Fairy-Stockfish.">
   <title>Beat Croc — Racing Kings Study Lab</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=20261223-2">
   <script>
     window.coi = {
       quiet: false,
@@ -74,7 +74,7 @@
           <p id="engineLoadStatus" class="status-message" role="status">Engine not loaded. Click “Load engine” to initialize Fairy-Stockfish.</p>
           <div class="nnue-box">
             <h3>Official Racing Kings neural network (NNUE)</h3>
-            <p class="helper-text">For the strongest available evaluation, download the official Racing Kings network (about 45.5 MiB), then load that file here. The engine is not marked as NNUE until the network is successfully installed.</p>
+            <p class="helper-text">For the strongest available evaluation, download the official Racing Kings network (about 45.5 MiB), then load that file here. The engine is not marked as NNUE until the network is successfully installed. The file stays in engine memory for this browser session; upload it again after refreshing the page.</p>
             <div class="button-row">
               <a id="nnueDownloadLink" class="secondary-button button-link" href="https://drive.google.com/u/0/uc?export=download&id=1Tiq8FqSu7eiekE2iaWQzSdJPg-mhvLzJ" target="_blank" rel="noopener">Download Racing Kings NNUE ↗</a>
               <button id="nnueUploadBtn" class="secondary-button" disabled>Load downloaded .nnue file</button>
@@ -147,6 +147,6 @@
       <a href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Engine & open-source notices</a>
     </footer>
   </div>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=20261223-2"></script>
 </body>
 </html>
