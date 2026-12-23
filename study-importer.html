@@ -7,11 +7,7 @@
   <meta name="description" content="Convert Racing Kings move-sheet PNGs into Beat Croc study JSON files.">
   <title>Import move sheets — Beat Croc</title>
   <link rel="stylesheet" href="./style.css?v=20261223-2">
-  <link rel="stylesheet" href="./study-pages.css?v=20261223-1">
-  <script>
-    window.coi = { quiet: false, coepCredentialless: () => true, coepDegrade: () => true };
-  </script>
-  <script src="./coi-serviceworker.js"></script>
+  <link rel="stylesheet" href="./study-pages.css?v=20261223-2">
 </head>
 <body>
   <div class="page-shell">
@@ -31,7 +27,7 @@
       <section class="intro study-intro">
         <div class="eyebrow">MOVE LIBRARY / IMPORT</div>
         <h1>Turn move sheets into study lines.</h1>
-        <p>Upload PNGs containing Racing Kings notation. Beat Croc reads the notation, separates bracketed sidelines from the mainline, checks the moves against Racing Kings rules, and exports one JSON study pack.</p>
+        <p>Paste or upload PNGs containing Racing Kings notation. Beat Croc reads the notation, separates bracketed sidelines from the mainline, checks the moves against Racing Kings rules, and exports one JSON study pack.</p>
       </section>
 
       <section class="panel study-panel">
@@ -43,11 +39,13 @@
           <label class="file-picker">Choose PNG files
             <input id="pngFiles" type="file" accept="image/png,.png" multiple>
           </label>
+          <button type="button" id="pasteBtn" class="secondary-button">Paste image</button>
           <label class="inline-field">Default color
             <select id="defaultColor"><option value="white">White</option><option value="black">Black</option></select>
           </label>
           <button id="readAllBtn" class="secondary-button" disabled>Read all PNGs</button>
         </div>
+        <div id="pasteZone" class="paste-zone" tabindex="0">Click here and press Ctrl+V / Cmd+V to paste an image, or drag and drop PNGs here.</div>
         <div id="imageCards" class="study-cards"></div>
         <p id="importStatus" class="status-message" role="status">Choose one or more PNG images to begin.</p>
       </section>
@@ -87,6 +85,6 @@
       <a href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Engine & open-source notices</a>
     </footer>
   </div>
-  <script type="module" src="./study-importer.js?v=20261223-1"></script>
+  <script type="module" src="./study-importer.js?v=20261223-2"></script>
 </body>
 </html>
