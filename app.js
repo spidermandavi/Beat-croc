@@ -1,8 +1,10 @@
 const $ = (id) => document.getElementById(id);
 
 const API_BASE = "https://lichess.org/api/games/user/";
-const STOCKFISH_JS = "https://cdn.jsdelivr.net/npm/fairy-stockfish-nnue.wasm@1.1.12/stockfish.js";
+const STOCKFISH_JS = "./stockfish.js";
 const STOCKFISH_WASM = "https://cdn.jsdelivr.net/npm/fairy-stockfish-nnue.wasm@1.1.12/stockfish.wasm";
+const RACING_KINGS_NNUE = "racingkings-636b95f085e3.nnue";
+const RACING_KINGS_NNUE_BYTES = 47721376;
 
 let chess = null;
 let games = [];
@@ -13,6 +15,7 @@ let loadController = null;
 let engine = null;
 let enginePromise = null;
 let engineReady = false;
+let nnueLoaded = false;
 let engineWaiters = [];
 let activeSearch = null;
 let engineScriptPromise = null;
@@ -537,7 +540,6 @@ function loadScript(url) {
   engineScriptPromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = url;
-    script.crossOrigin = "anonymous";
     script.async = true;
     script.onload = () => resolve();
     script.onerror = () => reject(new Error("Could not download the Fairy-Stockfish JavaScript loader from jsDelivr."));
@@ -608,7 +610,7 @@ async function ensureEngine() {
     engine.postMessage("setoption name UCI_Variant value racingkings");
     if (uciText.includes("option name threads ")) engine.postMessage("setoption name Threads value 1");
     if (uciText.includes("option name hash ")) engine.postMessage("setoption name Hash value 96");
-    if (uciText.includes("option name use nnue ")) engine.postMessage("setoption name Use NNUE value true");
+    if (uciText.includes("option name use nnue ")) engine.postMessage("setoption name Use NNUE value false");
     if (uciText.includes("option name multipv ")) engine.postMessage("setoption name MultiPV value 1");
     await commandAndWait("isready", (line) => line === "readyok", 60000);
     engine.postMessage("ucinewgame");
@@ -616,7 +618,9 @@ async function ensureEngine() {
     engineReady = true;
     setEngineBadge("Fairy-Stockfish ready", "success");
     $("currentAnalyzeBtn").disabled = false;
-    setText("engineLoadStatus", "Ready · Racing Kings variant · NNUE enabled when supported · 1 thread.");
+    $("nnueUploadBtn").disabled = false;
+    setText("engineLoadStatus", "Ready · Racing Kings variant · classical evaluation active until the official NNUE file is loaded · 1 thread.");
+    setText("nnueStatus", "Engine ready. To enable the stronger Racing Kings NNUE evaluation, download the official network and load the .nnue file below.");
   })();
   try {
     await enginePromise;
@@ -660,7 +664,7 @@ function runEngineSearch(fen, depth, onProgress) {
   });
 }
 
-async function cachedSearch(fen, depth, onProgress) {
+async async function cachedSearch(fen, depth, onProgress) {
   const key = String(fen).trim() + "|depth=" + depth;
   if (engineCache.has(key)) return await engineCache.get(key);
   const promise = runEngineSearch(fen, depth, onProgress);
@@ -673,6 +677,48 @@ async function cachedSearch(fen, depth, onProgress) {
     engineCache.delete(key);
     throw error;
   }
+}
+
+
+async function loadRacingKingsNnue(file) {
+  if (!file) return;
+  if (!engineReady) await ensureEngine();
+  if (!engine || !engine.FS || typeof engine.FS.writeFile !== "function") {
+    throw new Error("The engine does not expose its virtual file system, so the NNUE network cannot be installed.");
+  }
+  if (!file.name.toLowerCase().includes("racingkings") || !file.name.toLowerCase().endsWith(".nnue")) {
+    throw new Error("Please choose the official file named " + RACING_KINGS_NNUE + ".");
+  }
+  if (file.size !== RACING_KINGS_NNUE_BYTES) {
+    throw new Error("The selected file is " + file.size.toLocaleString() + " bytes; the official Racing Kings NNUE must be exactly " + RACING_KINGS_NNUE_BYTES.toLocaleString() + " bytes.");
+  }
+  setText("nnueStatus", "Reading the 45.5 MiB Racing Kings network…");
+  const buffer = await file.arrayBuffer();
+  const data = new Uint8Array(buffer);
+  if (data.byteLength !== RACING_KINGS_NNUE_BYTES) {
+    throw new Error("The network file size changed while it was being read. Please download it again.");
+  }
+  setText("nnueStatus", "Installing the network into Fairy-Stockfish…");
+  engine.FS.writeFile("/" + RACING_KINGS_NNUE, data);
+  engine.postMessage("setoption name EvalFile value /" + RACING_KINGS_NNUE);
+  engine.postMessage("setoption name Use NNUE value true");
+  await commandAndWait("isready", (line) => line === "readyok", 120000);
+  engine.postMessage("ucinewgame");
+  await commandAndWait("isready", (line) => line === "readyok", 120000);
+  nnueLoaded = true;
+  engineCache.clear();
+  for (const game of games) {
+    for (const state of game.states) {
+      delete state.engineAnalysis;
+      delete state.positionAnalysis;
+    }
+  }
+  rankPriorities();
+  setEngineBadge("Fairy-Stockfish + NNUE", "success");
+  setText("engineLoadStatus", "Ready · Racing Kings NNUE loaded · 1 thread.");
+  setText("nnueStatus", "Official Racing Kings NNUE successfully loaded. New analysis uses the neural-network evaluation. Previous analysis results were cleared so they are not mixed with the older classical evaluation.");
+  setText("analysisStatus", "NNUE is now active. Run the analysis again to calculate the positions with the stronger network.");
+  setText("positionEngineResult", "NNUE active. Analyze this position to get an updated result.");
 }
 
 function showManualResult(result, depth) {
@@ -793,7 +839,7 @@ async function analyzeMyMoves() {
     $("analyzeBtn").disabled = false;
     $("cancelAnalysisBtn").hidden = true;
     $("currentAnalyzeBtn").disabled = !engineReady;
-    setEngineBadge(engineReady ? "Fairy-Stockfish ready" : "Engine unavailable", engineReady ? "success" : "error");
+    setEngineBadge(engineReady ? (nnueLoaded ? "Fairy-Stockfish + NNUE" : "Fairy-Stockfish · classical") : "Engine unavailable", engineReady ? "success" : "error");
   }
 }
 
@@ -899,6 +945,17 @@ function bindEvents() {
   $("nextBtn").addEventListener("click", () => jumpTo(selectedGame, selectedPly + 1));
   $("lastBtn").addEventListener("click", () => jumpTo(selectedGame, games[selectedGame].states.length - 1));
 
+  $("nnueUploadBtn").addEventListener("click", () => $("nnueFile").click());
+  $("nnueFile").addEventListener("change", async (event) => {
+    const file = event.target.files && event.target.files[0];
+    try {
+      await loadRacingKingsNnue(file);
+    } catch (error) {
+      setText("nnueStatus", "Could not load NNUE: " + (error.message || String(error)));
+    } finally {
+      event.target.value = "";
+    }
+  });
   $("engineLoadBtn").addEventListener("click", async () => {
     $("engineLoadBtn").disabled = true;
     try {
