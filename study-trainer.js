@@ -80,13 +80,16 @@ function compilePack(pack, sourceName, sourceType) {
       if (!Array.isArray(moves) || !moves.length) return;
       try {
         const requestedWeight = Array.isArray(side) ? 0.4 : Number(side.weight);
+        const totalSidelineWeight = Number.isFinite(requestedWeight) && requestedWeight > 0
+          ? Math.min(0.4, requestedWeight)
+          : 0.4;
         output.push({
           key: variantKey(sourceName, baseId, "side-" + (sideIndex + 1)),
           lineId: baseId,
           name: label,
           color,
           branch: "Sideline " + (sideIndex + 1),
-          weight: Number.isFinite(requestedWeight) && requestedWeight > 0 ? requestedWeight : 0.4,
+          weight: totalSidelineWeight / Math.max(1, sidelines.length),
           sourceName,
           sourceType,
           steps: buildStudyTimeline(moves, color)
