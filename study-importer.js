@@ -257,7 +257,7 @@ function uniqueImageFiles(files) {
   const seen = new Set();
   return files.filter(file => {
     if (!file) return false;
-    const imageLike = (file.type && file.type.startsWith("image/")) || /\\.(png|jpe?g|webp|gif|heic|heif)$/i.test(file.name || "");
+    const imageLike = (file.type && file.type.startsWith("image/")) || /\.(png|jpe?g|webp|gif|heic|heif)$/i.test(file.name || "");
     if (!imageLike) return false;
     const key = [file.name || "", file.size, file.type, file.lastModified || 0].join("|");
     if (seen.has(key)) return false;
