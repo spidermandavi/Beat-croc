@@ -26,7 +26,7 @@ let cancelRequested = false;
 
 const lower = (s) => String(s || "").trim().toLowerCase();
 const userKey = (s) => lower(s).replace(/\s+\([^)]*\)\s*$/, "");
-const fenKey = (fen) => String(fen || "").trim().split(/\s+/).slice(0, 5).join(" ");
+const fenKey = (fen) => String(fen || "").trim().split(/\s+/).slice(0, 4).join(" ");
 const fmt = (n) => Number.isFinite(n) ? n.toFixed(2) : "—";
 
 function setText(id, value) {
