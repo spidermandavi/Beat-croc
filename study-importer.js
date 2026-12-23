@@ -26,7 +26,7 @@ function invalidateExport() {
 }
 
 function updateCounts() {
-  $("lineCount").value = entries.length + (entries.length === 1 ? " PNG added" : " PNGs added");
+  $("lineCount").value = entries.length + (entries.length === 1 ? " image added" : " images added");
   $("readAllBtn").disabled = entries.length === 0;
   $("buildBtn").disabled = entries.length === 0 || !rulesReady;
 }
@@ -103,7 +103,7 @@ function createCard(file) {
   entry.ocrButton = document.createElement("button");
   entry.ocrButton.type = "button";
   entry.ocrButton.className = "secondary-button";
-  entry.ocrButton.textContent = "Read PNG with OCR";
+  entry.ocrButton.textContent = "Read image with OCR";
   entry.ocrButton.addEventListener("click", () => readOne(entry));
   entry.status = document.createElement("span");
   entry.status.className = "study-card-status";
@@ -256,7 +256,9 @@ let pastedCount = 0;
 function uniqueImageFiles(files) {
   const seen = new Set();
   return files.filter(file => {
-    if (!file || !file.type || !file.type.startsWith("image/")) return false;
+    if (!file) return false;
+    const imageLike = (file.type && file.type.startsWith("image/")) || /\\.(png|jpe?g|webp|gif|heic|heif)$/i.test(file.name || "");
+    if (!imageLike) return false;
     const key = [file.name || "", file.size, file.type, file.lastModified || 0].join("|");
     if (seen.has(key)) return false;
     seen.add(key);
