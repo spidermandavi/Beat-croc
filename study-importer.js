@@ -54,7 +54,7 @@ function createCard(file) {
   const heading = document.createElement("div");
   heading.className = "png-heading";
   const fileName = document.createElement("strong");
-  fileName.textContent = file.name;
+  fileName.textContent = file.name || "Pasted image.png";
   const fileMeta = document.createElement("span");
   fileMeta.textContent = Math.max(1, Math.round(file.size / 1024)) + " KB · PNG source";
   heading.append(fileName, fileMeta);
@@ -128,7 +128,7 @@ async function getOcrWorker() {
         throw new Error("The OCR library did not expose createWorker().");
       }
       return await tesseract.createWorker("eng");
-    })();
+    })().catch(error => { ocrWorkerPromise = null; throw error; });
   }
   return await ocrWorkerPromise;
 }
@@ -251,18 +251,60 @@ function downloadJson() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-$("pngFiles").addEventListener("change", (event) => {
-  const files = Array.from(event.target.files || []);
-  const pngs = files.filter((file) => file.type === "image/png" || /\.png$/i.test(file.name));
-  if (!pngs.length) {
-    setStatus("importStatus", "Please choose PNG image files.", "error");
+let pastedCount = 0;
+function addImages(files) {
+  const images = Array.from(files || []).filter(file => file.type.startsWith("image/") || /\.png$/i.test(file.name || ""));
+  if (!images.length) {
+    setStatus("importStatus", "No image found. Copy an image or choose a PNG file.", "error");
     return;
   }
-  for (const file of pngs) createCard(file);
+  for (const file of images) {
+    const named = file.name ? file : new File([file], "pasted-" + (++pastedCount) + ".png", {type: file.type || "image/png"});
+    createCard(named);
+  }
   updateCounts();
   invalidateExport();
-  setStatus("importStatus", "Added " + pngs.length + " PNG image(s). Read them with OCR or enter their notation manually.");
+  setStatus("importStatus", "Added " + images.length + " image(s). Read with OCR or enter notation manually.", "success");
+}
+
+$("pngFiles").addEventListener("change", event => {
+  addImages(event.target.files);
   event.target.value = "";
+});
+document.addEventListener("paste", event => {
+  const images = Array.from(event.clipboardData?.items || [])
+    .filter(item => item.kind === "file" && item.type.startsWith("image/"))
+    .map(item => item.getAsFile()).filter(Boolean);
+  if (!images.length) return;
+  event.preventDefault();
+  addImages(images);
+});
+$("pasteBtn").addEventListener("click", async () => {
+  try {
+    if (!navigator.clipboard?.read) throw new Error("Clipboard access unavailable");
+    const items = await navigator.clipboard.read();
+    const images = [];
+    for (const item of items) {
+      const type = item.types.find(t => t.startsWith("image/"));
+      if (type) {
+        const blob = await item.getType(type);
+        images.push(new File([blob], "pasted-" + (++pastedCount) + ".png", {type}));
+      }
+    }
+    if (!images.length) throw new Error("No image in clipboard");
+    addImages(images);
+  } catch {
+    $("pasteZone").focus();
+    setStatus("importStatus", "Clipboard button unavailable or no image copied. Copy the image, then press Ctrl+V or Cmd+V here.");
+  }
+});
+const zone = $("pasteZone");
+zone.addEventListener("dragover", event => { event.preventDefault(); zone.classList.add("dragging"); });
+zone.addEventListener("dragleave", () => zone.classList.remove("dragging"));
+zone.addEventListener("drop", event => {
+  event.preventDefault();
+  zone.classList.remove("dragging");
+  addImages(event.dataTransfer.files);
 });
 
 $("defaultColor").addEventListener("change", () => {
