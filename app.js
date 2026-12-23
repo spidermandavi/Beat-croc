@@ -664,7 +664,7 @@ function runEngineSearch(fen, depth, onProgress) {
   });
 }
 
-async async function cachedSearch(fen, depth, onProgress) {
+async function cachedSearch(fen, depth, onProgress) {
   const key = String(fen).trim() + "|depth=" + depth;
   if (engineCache.has(key)) return await engineCache.get(key);
   const promise = runEngineSearch(fen, depth, onProgress);
