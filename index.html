@@ -8,14 +8,15 @@
 <section><label>Your Lichess username<br><input id="user" value="Mysterious_Past"></label><label>Opponent<br><input id="opp" value="cr0c0d1l3"></label><button id="load">Load games</button><p id="status">Ready to load rated games from Lichess.</p></section>
 <div id="dashboard" hidden><section><h2>Matchup overview</h2><div class="stats" id="stats"></div></section>
 <section><h2>Study priorities</h2><label>Phase <select id="phase"><option value="all">All moves</option><option value="opening">Moves 1–10</option><option value="later">Move 11 onwards</option></select></label><label>Minimum evaluation loss <select id="threshold"><option value="0.5">0.5 pawns</option><option value="1" selected>1 pawn</option><option value="2">2 pawns</option></select></label><p class="muted">Ranked by repeated positions with the same mistaken move. Evaluations are from your perspective; mate scores are excluded from pawn-loss rankings.</p><div id="priorities"></div></section>
-<section><h2>Game explorer</h2><label>Game <select id="games"></select></label><div class="layout"><div><div id="board"></div><p><button id="first">|◀</button> <button id="prev">◀</button> <button id="next">▶</button> <button id="last">▶|</button></p><p id="position"></p></div><div><h2>Moves</h2><div id="moves"></div><p id="detail"></p><a id="link" target="_blank" rel="noopener" style="color:#9bc9ff">Open game on Lichess ↗</a></div></div></section></div></main>
+<section><h2>Game explorer</h2><label>Game <select id="games"></select></label><div class="layout"><div><div id="board"></div><p><button id="first">|◀</button> <button id="prev">◀</button> <button id="next">▶</button> <button id="last">▶|</button></p><p id="position"></p></div><div><h2>Moves</h2><div id="moves"></div><p id="detail"></p><button id="analyze">Recommend a move</button> <button id="beforeMove">Before selected move</button><p id="engineResult" aria-live="polite">Local Racing Kings search · depth 3</p><a id="link" target="_blank" rel="noopener" style="color:#9bc9ff">Open game on Lichess ↗</a></div></div></section></div></main>
 <script type="module">
-import {parsePgn,startingPosition} from 'https://esm.sh/chessops@0.14.2/pgn';
-import {parseSan} from 'https://esm.sh/chessops@0.14.2/san';
-import {makeFen} from 'https://esm.sh/chessops@0.14.2/fen';
-import {makeSquareName} from 'https://esm.sh/chessops@0.14.2/util';
+import {parsePgn,startingPosition} from 'https://esm.sh/chessops@0.15.1/pgn';
+import {parseSan} from 'https://esm.sh/chessops@0.15.1/san';
+import {makeFen} from 'https://esm.sh/chessops@0.15.1/fen';
+import {makeSquareName} from 'https://esm.sh/chessops@0.15.1/util';
 const $=id=>document.getElementById(id);
-let games=[],selected=0,ply=0,groups=[],me='',op='';
+let games=[],selected=0,ply=0,groups=[],me='',op='',engine=null;
+
 const lower=s=>(s||'').toLowerCase();
 function evalOf(comments){const s=(comments||[]).join(' ');const m=s.match(/\[%eval\s+(#?-?\d+(?:\.\d+)?)/);return m&&!m[1].includes('#')?Number(m[1]):null}
 function parseGame(g){
@@ -57,8 +58,24 @@ function rank(){
  });
 }
 const symbols={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+function stopEngine(){if(engine){engine.terminate();engine=null}}
+$('beforeMove').onclick=()=>{if(ply>0){ply--;show()}};
+$('analyze').onclick=()=>{
+ const g=games[selected];if(!g)return;stopEngine();
+ const fen=g.states[ply].fen;
+ $('engineResult').textContent='Searching this position…';
+ try{
+ engine=new Worker(new URL('./rk-engine.js',import.meta.url),{type:'module'});
+ engine.onmessage=({data})=>{if(!data.ok)$('engineResult').textContent='Search failed: '+data.error;
+ else $('engineResult').textContent=data.san?'Suggested move: '+data.san+' ('+data.uci+') · depth '+data.depth+' · '+data.nodes+' nodes · experimental heuristic':'No legal move found.';
+ stopEngine()};
+ engine.onerror=()=>{stopEngine();$('engineResult').textContent='Engine could not load. Check browser network access and try again.'};
+ engine.postMessage({fen,depth:3});
+ }catch(e){$('engineResult').textContent='Engine unavailable: '+e.message}
+};
 function show(){
- const g=games[selected];if(!g)return;ply=Math.max(0,Math.min(ply,g.states.length-1));const s=g.states[ply],board=$('board');board.replaceChildren();
+ stopEngine();$('engineResult').textContent='Local Racing Kings search · depth 3';
+ const g=games[selected];if(!g)return;ply=Math.max(0,Math.min(ply,g.states.length-1));const s=g.states[ply],board=$('board');$('beforeMove').disabled=ply===0;board.replaceChildren();
  const rows=s.fen.split(' ')[0].split('/');let cells=[];for(const row of rows){let line=[];for(const c of row){if(/[1-8]/.test(c))line.push(...Array(Number(c)).fill(''));else line.push(c)}cells.push(line)}
  for(let y=0;y<8;y++)for(let x=0;x<8;x++){const sq=(7-y)*8+x;const cell=document.createElement('div');cell.className='sq '+((x+y)%2?'dark':'light');if(s.from===sq||s.to===sq)cell.classList.add('last');const p=cells[y][x];if(p){const span=document.createElement('span');span.className='piece '+(p===p.toUpperCase()?'white':'');span.textContent=symbols[p.toLowerCase()];cell.append(span)}if(y===7){const c=document.createElement('span');c.className='coord';c.textContent='abcdefgh'[x];cell.append(c)}board.append(cell)}
  $('position').textContent='Ply '+ply+' / '+(g.states.length-1)+' · '+(s.eval===null?'Evaluation unavailable':('Evaluation '+(s.eval>0?'+':'')+s.eval+' (White)'));
