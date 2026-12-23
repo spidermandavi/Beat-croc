@@ -27,7 +27,7 @@
       <section class="intro study-intro">
         <div class="eyebrow">MOVE LIBRARY / IMPORT</div>
         <h1>Turn move sheets into study lines.</h1>
-        <p>Paste or upload PNGs containing Racing Kings notation. Beat Croc reads the notation, separates bracketed sidelines from the mainline, checks the moves against Racing Kings rules, and exports one JSON study pack.</p>
+        <p>Paste or choose image sheets containing Racing Kings notation. Beat Croc reads the notation, separates bracketed sidelines from the mainline, checks the moves against Racing Kings rules, and exports one JSON study pack.</p>
       </section>
 
       <section class="panel study-panel">
@@ -36,8 +36,8 @@
         </div>
         <p class="helper-text">Each PNG becomes one named study line. Choose the color you are playing for each image. OCR runs in your browser; the image itself is not included in the exported JSON.</p>
         <div class="upload-toolbar">
-          <label class="file-picker">Choose PNG files
-            <input id="pngFiles" type="file" accept="image/png,.png" multiple>
+          <label class="file-picker">Choose from Photos / Files
+            <input id="pngFiles" type="file" accept="image/*,.png" multiple>
           </label>
           <button type="button" id="pasteBtn" class="secondary-button">Paste image</button>
           <label class="inline-field">Default color
@@ -45,7 +45,7 @@
           </label>
           <button id="readAllBtn" class="secondary-button" disabled>Read all PNGs</button>
         </div>
-        <div id="pasteZone" class="paste-zone" tabindex="0">Click here and press Ctrl+V / Cmd+V to paste an image, or drag and drop PNGs here.</div>
+        <div id="pasteZone" class="paste-zone" contenteditable="true" role="textbox" aria-multiline="false" aria-label="Paste an image here" spellcheck="false" tabindex="0"><strong>On iPad:</strong> Copy an image in Photos, tap and hold inside this box, then choose Paste. Or use “Choose from Photos / Files” above. On desktop, Ctrl+V / Cmd+V also works.</div>
         <div id="imageCards" class="study-cards"></div>
         <p id="importStatus" class="status-message" role="status">Choose one or more PNG images to begin.</p>
       </section>
